@@ -155,14 +155,12 @@
 </head>
 <body>
   <div class="container">
-    <!-- Remote Lock Screen -->
     <div id="lockScreen" class="lock-screen">
       <h2 id="lockTitle">Checking App Status...</h2>
       <p id="lockMsg">कृपया प्रतीक्षा करें...</p>
       <button onclick="checkAppStatus()">Retry / दोबारा चेक करें</button>
     </div>
 
-    <!-- Main Pro App -->
     <div id="mainApp" style="display: none;">
       <h1>AI Football Fantasy Pro</h1>
       <p class="sub">Multi-SS + Clean Sheet & Passes Logic (Dream11 Style)</p>
@@ -238,7 +236,8 @@
   </div>
 
   <script>
-    const STATUS_URL = "https://raw.githubusercontent.com/kolr33291-ops/fantasy-status/main/status.json";
+    const API_STATUS_URL = "https://api.github.com/repos/kolr33291-ops/FantasyAI/contents/status.json";
+    const RAW_STATUS_URL = "https://raw.githubusercontent.com/kolr33291-ops/FantasyAI/main/status.json";
     const uploadedImages = { img1: null, img2: null, img3: null };
 
     function setupImageInput(inputId, previewId, boxId, key) {
@@ -264,6 +263,30 @@
     setupImageInput("img2", "prev2", "box2", "img2");
     setupImageInput("img3", "prev3", "box3", "img3");
 
+    function decodeBase64Utf8(b64) {
+      const binStr = atob(b64.replace(/\s/g, ""));
+      const bytes = Uint8Array.from(binStr, (c) => c.charCodeAt(0));
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    async function fetchStatusJson() {
+      try {
+        const res = await fetch(API_STATUS_URL + "?t=" + Date.now());
+        if (res.ok) {
+          const apiData = await res.json();
+          if (apiData.content) {
+            const decoded = decodeBase64Utf8(apiData.content);
+            return JSON.parse(decoded.replace(/[\u201C\u201D]/g, '"'));
+          }
+        }
+      } catch (e) {}
+
+      const res2 = await fetch(RAW_STATUS_URL + "?t=" + Date.now());
+      if (!res2.ok) throw new Error("HTTP " + res2.status);
+      const rawText = await res2.text();
+      return JSON.parse(rawText.replace(/[\u201C\u201D]/g, '"'));
+    }
+
     async function checkAppStatus() {
       const lockScreen = document.getElementById("lockScreen");
       const mainApp = document.getElementById("mainApp");
@@ -276,10 +299,7 @@
       lockMsg.textContent = "कृपया प्रतीक्षा करें...";
 
       try {
-        const res = await fetch(STATUS_URL + "?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("Status file not found");
-        const rawText = await res.text();
-        const data = JSON.parse(rawText.replace(/[\u201C\u201D]/g, '"'));
+        const data = await fetchStatusJson();
 
         if (data.app_on === true) {
           lockScreen.style.display = "none";
@@ -292,7 +312,7 @@
         }
       } catch (e) {
         lockTitle.textContent = "Connection Error";
-        lockMsg.textContent = "इंटरनेट चालू करें या fantasy-status फाइल चेक करें।";
+        lockMsg.textContent = "इंटरनेट या status.json चेक करें (" + e.message + ")";
         return false;
       }
     }
