@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Football Fantasy Analyzer</title>
+  <title>AI Football Fantasy Pro</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       background: #0b1120;
       color: #f1f5f9;
       display: flex;
@@ -20,24 +20,24 @@
       background: #111827;
       border: 1px solid #1f2937;
       border-radius: 14px;
-      padding: 20px;
+      padding: 18px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
     h1 {
       margin: 0 0 4px;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       color: #22c55e;
       text-align: center;
     }
     .sub {
-      margin: 0 0 18px;
-      font-size: 0.85rem;
+      margin: 0 0 16px;
+      font-size: 0.83rem;
       color: #94a3b8;
       text-align: center;
     }
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #cbd5e1;
       margin: 12px 0 6px;
       font-weight: 600;
@@ -49,36 +49,54 @@
       border: 1px solid #334155;
       background: #0f172a;
       color: #f8fafc;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     textarea {
       resize: vertical;
-      min-height: 70px;
+      min-height: 75px;
     }
     .checkbox-row {
       display: flex;
       align-items: center;
       gap: 8px;
       margin-top: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #94a3b8;
       font-weight: normal;
     }
+    .ss-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .ss-box {
+      background: #0f172a;
+      border: 1px dashed #334155;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .ss-box small {
+      display: block;
+      color: #38bdf8;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
     .preview-box {
-      margin-top: 10px;
+      margin-top: 8px;
       text-align: center;
       display: none;
     }
     .preview-box img {
       max-width: 100%;
-      max-height: 260px;
+      max-height: 180px;
       border-radius: 8px;
       border: 1px solid #334155;
     }
     button {
       width: 100%;
       margin-top: 18px;
-      padding: 12px;
+      padding: 13px;
       border: none;
       border-radius: 8px;
       background: #22c55e;
@@ -120,94 +138,171 @@
       color: #64748b;
       text-align: center;
     }
+    .lock-screen {
+      text-align: center;
+      padding: 30px 10px;
+    }
+    .lock-screen h2 {
+      color: #f87171;
+      margin-bottom: 10px;
+    }
+    .lock-screen p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>AI Football Fantasy Analyzer</h1>
-    <p class="sub">Lineup Screenshot + Match Details se Smart Fantasy XI</p>
-
-    <label for="apiKey">Gemini API Key (New Project Key)</label>
-    <input type="password" id="apiKey" placeholder="Apni Google AI Studio API key paste karein" />
-
-    <label class="checkbox-row">
-      <input type="checkbox" id="saveKey" checked />
-      API Key is phone mein save rakhein
-    </label>
-
-    <label for="modelName">AI Model (Free Tier Limit)</label>
-    <select id="modelName">
-      <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (Free: 500/day - Best)</option>
-      <option value="gemini-3.8-flash">Gemini 3.8 Flash (Free: 20/day - Deeper Analysis)</option>
-    </select>
-
-    <label for="matchName">Match & League Name</label>
-    <input type="text" id="matchName" placeholder="e.g., Arsenal vs Chelsea - Premier League" />
-
-    <label for="leagueType">Contest Type</label>
-    <select id="leagueType">
-      <option value="Small League (Safe, High Floor)">Small League (Safe / Head-to-Head)</option>
-      <option value="Grand League (Differential / High Upside)">Grand League (Risky / Differential Picks)</option>
-    </select>
-
-    <label for="rules">Fantasy Platform Rules</label>
-    <select id="rules">
-      <option value="11 players, max 7 from one team (1 GK, 3-5 DEF, 3-5 MID, 1-3 FWD), 1 Captain (2x), 1 Vice-Captain (1.5x)">Standard Fantasy (Dream11 style - 11 Players)</option>
-      <option value="FPL style: 11 starting players + captain (2x), focus on goals, assists, clean sheets, bonus points">FPL Style Analysis</option>
-    </select>
-
-    <label for="extraNotes">Recent Form / Match Notes (Optional)</label>
-    <textarea id="extraNotes" placeholder="e.g., Team A last 5 matches unbeaten, Player X takes penalties, Star striker injured"></textarea>
-
-    <label for="lineupImage">Lineup Screenshot (SS) Upload Karein</label>
-    <input type="file" id="lineupImage" accept="image/*" />
-
-    <div class="preview-box" id="previewBox">
-      <img id="previewImg" alt="Lineup Preview" />
+    <!-- Remote Lock Screen -->
+    <div id="lockScreen" class="lock-screen">
+      <h2 id="lockTitle">Checking App Status...</h2>
+      <p id="lockMsg">कृपया प्रतीक्षा करें...</p>
+      <button onclick="checkAppStatus()">Retry / दोबारा चेक करें</button>
     </div>
 
-    <label class="checkbox-row">
-      <input type="checkbox" id="useSearch" />
-      Live Web Search (Sirf Paid Billing Key par chalega — Free par OFF rakhein)
-    </label>
+    <!-- Main Pro App -->
+    <div id="mainApp" style="display: none;">
+      <h1>AI Football Fantasy Pro</h1>
+      <p class="sub">Multi-SS + Clean Sheet & Passes Logic (Dream11 Style)</p>
 
-    <button id="analyzeBtn" onclick="analyzeMatch()">Analyze Match & Build Best Team</button>
+      <label for="apiKey">Gemini API Key</label>
+      <input type="password" id="apiKey" placeholder="Apni Google AI Studio API key paste karein" />
 
-    <div class="error" id="errorBox"></div>
-    <div class="output" id="outputBox"></div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="saveKey" checked />
+        API Key is phone mein save rakhein
+      </label>
 
-    <p class="note">
-      Note: Yeh tool stats aur lineup analysis ke liye hai. Football unpredictable hota hai, isliye jeet ki 100% guarantee nahi hoti.
-    </p>
+      <label for="modelName">AI Model (Pro ke liye 3.8 Flash Best hai)</label>
+      <select id="modelName">
+        <option value="gemini-3.8-flash" selected>Gemini 3.8 Flash (Smartest Analysis - Free: 20/day)</option>
+        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast - Free: 500/day)</option>
+      </select>
+
+      <label for="matchName">Match & League Name</label>
+      <input type="text" id="matchName" placeholder="e.g., Arsenal vs Aston Villa - Premier League" />
+
+      <label for="matchFlow">Match Strategy / Kaun Strong Hai?</label>
+      <select id="matchFlow">
+        <option value="Team A is Strong Favorite (High Clean Sheet chance for Team A — Stack Team A GK + 3-4 Defenders + key attackers)">Team A Strong (Team A Clean Sheet Stack)</option>
+        <option value="Team B is Strong Favorite (High Clean Sheet chance for Team B — Stack Team B GK + 3-4 Defenders + key attackers)">Team B Strong (Team B Clean Sheet Stack)</option>
+        <option value="Equal / High Scoring Match (Both Teams To Score likely — Pick max Attackers, Wing-backs & Creative Midfielders)" selected>Equal / High Scoring (Both Teams Goal)</option>
+        <option value="Tight / Low Scoring Match (0-0 or 1-0 likely — Focus on Defenders, GK saves, Passers & Tacklers)">Tight / Low Scoring (0-0 / 1-0)</option>
+      </select>
+
+      <label for="contestMode">Team Output Type</label>
+      <select id="contestMode">
+        <option value="Generate BOTH: Team 1 (Safe Small League XI) AND Team 2 (Grand League Differential XI with 2-3 low-owned trump picks)" selected>Dono Teams Banayein (Small + Grand League)</option>
+        <option value="Small League Safe Team Only (High floor, consistent 90-min starters, safe C/VC)">Sirf Small League (Safe Team)</option>
+        <option value="Grand League Risky Team Only (Differential picks & bold C/VC)">Sirf Grand League (Risky Team)</option>
+      </select>
+
+      <label for="extraNotes">Asli Stats / Form / Penalty Takers (Zaroor Likhein agar pata ho)</label>
+      <textarea id="extraNotes" placeholder="e.g., Team A won last 4 home games. Penalty: Saka, Corners: Rice. Star striker injured."></textarea>
+
+      <label>Screenshots Upload Karein (1 Zaroori, 2-3 Optional)</label>
+      <div class="ss-grid">
+        <div class="ss-box">
+          <small>Screenshot 1 (Zaroori — GK / DEF / Lineup)</small>
+          <input type="file" id="img1" accept="image/*" />
+          <div class="preview-box" id="box1"><img id="prev1" alt="SS 1" /></div>
+        </div>
+        <div class="ss-box">
+          <small>Screenshot 2 (Optional — MID / FWD / Credits)</small>
+          <input type="file" id="img2" accept="image/*" />
+          <div class="preview-box" id="box2"><img id="prev2" alt="SS 2" /></div>
+        </div>
+        <div class="ss-box">
+          <small>Screenshot 3 (Optional — Sofascore / Stats)</small>
+          <input type="file" id="img3" accept="image/*" />
+          <div class="preview-box" id="box3"><img id="prev3" alt="SS 3" /></div>
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="useSearch" />
+        Live Web Search (Sirf Paid Billing Key par — Free par OFF rakhein)
+      </label>
+
+      <button id="analyzeBtn" onclick="analyzeMatch()">Analyze & Build Pro Fantasy Teams</button>
+
+      <div class="error" id="errorBox"></div>
+      <div class="output" id="outputBox"></div>
+
+      <p class="note">
+        Note: AI stats aur logic se madad karta hai, lekin football unpredictable hota hai. Hamesha savdhani se aur kam risk ke saath khelein.
+      </p>
+    </div>
   </div>
 
   <script>
-    let base64Image = null;
-    let imageMimeType = "image/jpeg";
+    const STATUS_URL = "https://raw.githubusercontent.com/kolr33291-ops/fantasy-status/main/status.json";
+    const uploadedImages = { img1: null, img2: null, img3: null };
 
-    // Load saved API key on startup
+    function setupImageInput(inputId, previewId, boxId, key) {
+      document.getElementById(inputId).addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const mimeType = file.type || "image/jpeg";
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          const dataUrl = event.target.result;
+          uploadedImages[key] = {
+            mimeType: mimeType,
+            data: dataUrl.split(",")[1]
+          };
+          document.getElementById(previewId).src = dataUrl;
+          document.getElementById(boxId).style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    setupImageInput("img1", "prev1", "box1", "img1");
+    setupImageInput("img2", "prev2", "box2", "img2");
+    setupImageInput("img3", "prev3", "box3", "img3");
+
+    async function checkAppStatus() {
+      const lockScreen = document.getElementById("lockScreen");
+      const mainApp = document.getElementById("mainApp");
+      const lockTitle = document.getElementById("lockTitle");
+      const lockMsg = document.getElementById("lockMsg");
+
+      lockScreen.style.display = "block";
+      mainApp.style.display = "none";
+      lockTitle.textContent = "Checking App Status...";
+      lockMsg.textContent = "कृपया प्रतीक्षा करें...";
+
+      try {
+        const res = await fetch(STATUS_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("Status file not found");
+        const rawText = await res.text();
+        const data = JSON.parse(rawText.replace(/[\u201C\u201D]/g, '"'));
+
+        if (data.app_on === true) {
+          lockScreen.style.display = "none";
+          mainApp.style.display = "block";
+          return true;
+        } else {
+          lockTitle.textContent = "App Band Hai";
+          lockMsg.textContent = data.message || "यह ऐप अभी बंद कर दिया गया है।";
+          return false;
+        }
+      } catch (e) {
+        lockTitle.textContent = "Connection Error";
+        lockMsg.textContent = "इंटरनेट चालू करें या fantasy-status फाइल चेक करें।";
+        return false;
+      }
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       try {
         const saved = localStorage.getItem("ff_gemini_api_key");
-        if (saved) {
-          document.getElementById("apiKey").value = saved;
-        }
+        if (saved) document.getElementById("apiKey").value = saved;
       } catch (e) {}
-    });
-
-    document.getElementById("lineupImage").addEventListener("change", function (e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      imageMimeType = file.type || "image/jpeg";
-      const reader = new FileReader();
-      reader.onload = function (event) {
-        const dataUrl = event.target.result;
-        base64Image = dataUrl.split(",")[1];
-        document.getElementById("previewImg").src = dataUrl;
-        document.getElementById("previewBox").style.display = "block";
-      };
-      reader.readAsDataURL(file);
+      checkAppStatus();
     });
 
     function formatText(raw) {
@@ -220,13 +315,37 @@
         .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
     }
 
+    async function callGemini(modelName, apiKey, payload) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          body: JSON.stringify(payload)
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        const err = new Error(data.error?.message || "API request failed");
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
     async function analyzeMatch() {
+      const allowed = await checkAppStatus();
+      if (!allowed) return;
+
       const apiKey = document.getElementById("apiKey").value.trim();
       const saveKey = document.getElementById("saveKey").checked;
-      const modelName = document.getElementById("modelName").value;
+      const selectedModel = document.getElementById("modelName").value;
       const matchName = document.getElementById("matchName").value.trim();
-      const leagueType = document.getElementById("leagueType").value;
-      const rules = document.getElementById("rules").value;
+      const matchFlow = document.getElementById("matchFlow").value;
+      const contestMode = document.getElementById("contestMode").value;
       const extraNotes = document.getElementById("extraNotes").value.trim();
       const useSearch = document.getElementById("useSearch").checked;
 
@@ -244,56 +363,64 @@
       }
 
       try {
-        if (saveKey) {
-          localStorage.setItem("ff_gemini_api_key", apiKey);
-        } else {
-          localStorage.removeItem("ff_gemini_api_key");
-        }
+        if (saveKey) localStorage.setItem("ff_gemini_api_key", apiKey);
+        else localStorage.removeItem("ff_gemini_api_key");
       } catch (e) {}
 
       if (!matchName) {
-        errorBox.textContent = "Please match ka naam likhein (e.g., Real Madrid vs Barcelona).";
+        errorBox.textContent = "Please match ka naam likhein.";
         errorBox.style.display = "block";
         return;
       }
-      if (!base64Image) {
-        errorBox.textContent = "Please lineup ka screenshot upload karein.";
+      if (!uploadedImages.img1) {
+        errorBox.textContent = "Kam se kam Screenshot 1 upload karein.";
         errorBox.style.display = "block";
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = "Analyzing Lineup & Stats...";
+      btn.textContent = "Analyzing Strategy & Credits...";
 
-      const prompt = `You are an expert Football Fantasy Analyst.
+      const prompt = `You are a Top-Ranked Football Fantasy (Dream11 style) Strategist.
 Match: ${matchName}
-Contest Type: ${leagueType}
-Rules: ${rules}
-Additional Match Notes: ${extraNotes || "None provided"}
+Expected Game Flow / Strategy: ${matchFlow}
+Output Requirement: ${contestMode}
+User Match Notes / Form / Set-pieces: ${extraNotes || "None provided"}
+
+CRITICAL FOOTBALL FANTASY SCORING RULES TO FOLLOW:
+- 11 Players total, Max 7 from one team, Total Credits <= 100 (read credits from screenshot if visible).
+- Valid Positions: 1 GK, 3-5 DEF, 3-5 MID, 1-3 FWD.
+- Clean Sheet Bonus (+20 pts for GK & DEF): If one team is favored to keep a clean sheet, STACK 3-4 Defenders + GK from that strong team.
+- Pass & Tackle Machines: Prioritize 90-min starters (holding midfielders, ball-playing CBs, attacking wing-backs) who earn consistent points from 40+ passes, tackles, interceptions, and chances created—NOT just strikers who depend only on goals.
+- Set-Piece / Penalty / Corner Takers: Always prioritize confirmed penalty, direct free-kick, and corner takers.
+- Never pick benched, injured, or substitute players unless clearly marked in Starting XI.
 
 Tasks:
-1. Carefully read the attached lineup screenshot and list the starting XI and formation for both teams.
-2. Analyze the match: team strength, home/away factor, expected scoreline, clean sheet probability, and key tactical battles.
-3. Analyze key players from the starting XI: role, goal/assist threat, likely penalty/set-piece takers, defensive contribution (tackles/interceptions/saves), and differential picks.
-4. Build the BEST 11-player Fantasy Team strictly from the players shown in the starting XI screenshot (follow the position & max-team limits).
-5. Suggest top Captain (C) and Vice-Captain (VC) choices with short clear reasoning.
+1. Extract all confirmed Starting XI players (and credits/positions if visible) from ALL uploaded screenshots.
+2. Briefly analyze match flow: clean sheet probability, key 1v1 wing battles, and set-piece threats.
+3. Build the requested team(s) strictly from the players visible in the screenshots, showing exact positions (GK, DEF, MID, FWD), total credits used (if visible), and 1-line reason for key picks.
+4. Clearly pick Captain (2x) and Vice-Captain (1.5x) with logical fantasy-point reasoning.
 
-Format your answer cleanly in simple Hinglish/English with headings using ###.`;
+Format cleanly in simple Hinglish/English using ### headings.`;
+
+      const parts = [{ text: prompt }];
+      ["img1", "img2", "img3"].forEach((key) => {
+        if (uploadedImages[key]) {
+          parts.push({
+            inline_data: {
+              mime_type: uploadedImages[key].mimeType,
+              data: uploadedImages[key].data
+            }
+          });
+        }
+      });
 
       const payload = {
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-              {
-                inline_data: {
-                  mime_type: imageMimeType,
-                  data: base64Image
-                }
-              }
-            ]
-          }
-        ]
+        generationConfig: {
+          temperature: 0.2,
+          seed: 42
+        },
+        contents: [{ parts }]
       };
 
       if (useSearch) {
@@ -301,22 +428,19 @@ Format your answer cleanly in simple Hinglish/English with headings using ###.`;
       }
 
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-            },
-            body: JSON.stringify(payload)
+        let data;
+        try {
+          data = await callGemini(selectedModel, apiKey, payload);
+        } catch (firstErr) {
+          const isBusy = firstErr.status === 503 || /high demand|overloaded/i.test(firstErr.message);
+          if (isBusy) {
+            const fallbackModel = selectedModel === "gemini-3.8-flash" ? "gemini-3.5-flash-lite" : "gemini-3.8-flash";
+            btn.textContent = "Server busy, switching model...";
+            await new Promise((r) => setTimeout(r, 1500));
+            data = await callGemini(fallbackModel, apiKey, payload);
+          } else {
+            throw firstErr;
           }
-        );
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.error?.message || "API request failed");
         }
 
         const text =
@@ -331,7 +455,7 @@ Format your answer cleanly in simple Hinglish/English with headings using ###.`;
         errorBox.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Analyze Match & Build Best Team";
+        btn.textContent = "Analyze & Build Pro Fantasy Teams";
       }
     }
   </script>
