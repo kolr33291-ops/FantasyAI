@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PitchMind AI v8</title>
+  <title>PitchMind AI v9</title>
   <style>
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;padding:52px 12px 18px;background:#070b14;color:#f1f5f9;display:flex;justify-content:center}
@@ -66,7 +66,7 @@
     <div id="lockScreen" class="lock"><h2>App Band Hai</h2><p id="lockMsg">यह ऐप अभी बंद है।</p><button class="btn" onclick="checkLock()">Retry</button></div>
 
     <div id="mainApp">
-      <div class="top"><h1>PitchMind AI v8</h1><small id="jsOk">Loading...</small></div>
+      <div class="top"><h1>PitchMind AI v9</h1><small id="jsOk">Loading...</small></div>
 
       <details id="keyBox">
         <summary id="keySum">🔑 API Key & Settings (Tap Karein)</summary>
@@ -137,8 +137,11 @@
   <script>
     window.onerror = function (m, s, l) {
       var e = document.getElementById("err");
-      if (e) { e.textContent = "Error (line " + l + "): " + m; e.style.display = "block"; }
+      if (e) { e.textContent = "JS Error line " + l + ": " + m; e.style.display = "block"; }
     };
+  </script>
+
+  <script>
     var URL1 = "https://kolr33291-ops.github.io/FantasyAI/status.json";
     var URL2 = "https://cdn.jsdelivr.net/gh/kolr33291-ops/FantasyAI@main/status.json";
     var imgs = { i1: null, i2: null, i3: null }, shareStr = "", locked = false, curPls = [];
@@ -161,7 +164,9 @@
         r.readAsDataURL(f);
       });
     }
-    bindImg("i1","p1","b1","i1"); bindImg("i2","p2","b2","i2"); bindImg("i3","p3","b3","i3");
+    bindImg("i1","p1","b1","i1");
+    bindImg("i2","p2","b2","i2");
+    bindImg("i3","p3","b3","i3");
 
     function clrAll() {
       imgs = { i1: null, i2: null, i3: null };
@@ -176,15 +181,16 @@
       document.getElementById("apiKey").value = k;
       document.getElementById("modSel").value = g("ff_gemini_model", "gemini-3.5-flash-lite");
       document.getElementById("langSel").value = g("ff_lang_pref", "Hinglish");
-      document.getElementById("keySum").textContent = k ? "🔑 API Key Saved ✅ (Badalne ke liye tap karein)" : "🔑 API Key Daalein (Yahan Tap Karein)";
+      document.getElementById("keySum").textContent = k ? "🔑 API Key Saved ✅ (Tap to edit)" : "🔑 API Key Daalein (Tap Karein)";
       if (!k) document.getElementById("keyBox").open = true;
     }
+
     function saveSet(closeIt) {
       var k = document.getElementById("apiKey").value.trim();
       if (k) s("ff_gemini_api_key", k); else del("ff_gemini_api_key");
       s("ff_gemini_model", document.getElementById("modSel").value);
       s("ff_lang_pref", document.getElementById("langSel").value);
-      document.getElementById("keySum").textContent = k ? "🔑 API Key Saved ✅ (Badalne ke liye tap karein)" : "🔑 API Key Daalein (Yahan Tap Karein)";
+      document.getElementById("keySum").textContent = k ? "🔑 API Key Saved ✅ (Tap to edit)" : "🔑 API Key Daalein (Tap Karein)";
       if (closeIt) document.getElementById("keyBox").open = false;
     }
 
@@ -196,19 +202,24 @@
       document.getElementById("tabH").className = a ? "hide" : "";
       if (!a) showHist();
     }
+
     function getHist() { try { return JSON.parse(g("ff_saved_history", "[]")); } catch (e) { return []; } }
     function updHC() { document.getElementById("hc").textContent = getHist().length; }
     function addHist(d) {
       var l = getHist(); l.unshift({ t: new Date().toLocaleString(), d: d });
       if (l.length > 8) l.pop(); s("ff_saved_history", JSON.stringify(l)); updHC();
     }
+
     function showHist() {
       var l = getHist(), box = document.getElementById("hList");
       if (!l.length) { box.innerHTML = "<p style='text-align:center;color:#94a3b8'>Abhi koi saved team nahi hai.</p>"; return; }
       var h = "";
-      for (var i = 0; i < l.length; i++) h += "<div class='hitem' onclick='loadH(" + i + ")'><h4>" + esc(l[i].d.matchTitle) + "</h4><small>" + esc(l[i].d.teamSplit || "") + " • " + esc(l[i].d.expectedScore) + " • " + esc(l[i].t) + "</small></div>";
+      for (var i = 0; i < l.length; i++) {
+        h += "<div class='hitem' onclick='loadH(" + i + ")'><h4>" + esc(l[i].d.matchTitle) + "</h4><small>" + esc(l[i].d.teamSplit || "") + " • " + esc(l[i].d.expectedScore) + " • " + esc(l[i].t) + "</small></div>";
+      }
       box.innerHTML = h;
     }
+
     function loadH(i) { var l = getHist(); if (l[i]) { goTab("a"); showRes(l[i].d, false); } }
     function clrHist() { del("ff_saved_history"); updHC(); showHist(); }
 
@@ -280,7 +291,7 @@
       document.getElementById("pCS").textContent = d.cleanSheet || "-";
       document.getElementById("pSc").textContent = d.expectedScore || "-";
       drawPitch(d.players || []);
-      document.getElementById("cvc").innerHTML = "<h4>👑 Captain & Vice-Captain</h4><b>C:</b> " + esc(d.captainReason) + "\n<b>VC:</b> " + esc(d.viceCaptainReason);
+      document.getElementById("cvc").innerHTML = "<h4>👑 Captain & Vice-Captain</h4><b>C:</b> " + esc(d.captainReason) + "<br><b>VC:</b> " + esc(d.viceCaptainReason);
       document.getElementById("ana").innerHTML = "<h4>📊 Analysis</h4>" + esc(d.analysis);
       var ls = (d.players || []).map(function(p){ return p.pos + ": " + p.name + " (" + p.team + ")" + (p.role ? " [" + p.role + "]" : ""); });
       shareStr = d.matchTitle + " (" + (d.teamSplit || "") + ")\nFavorite: " + d.winner + " | Score: " + d.expectedScore + "\n\n" + ls.join("\n") + "\n\nC: " + d.captainReason + "\nVC: " + d.viceCaptainReason;
@@ -308,7 +319,7 @@
       }
       var keys = Object.keys(tmC);
       if (keys.length !== 2) return "Use ONLY 2 team codes";
-      if (tmC[keys[0]] > 7 || tmC[keys[1]] > 7 || tmC[keys[0]] < 4 || tmC[keys[1]] < 4) return "Split MUST be 6:5 or 7:4 (got " + keys[0] + "=" + tmC[keys[0]] + ", " + keys[1] + "=" + tmC[keys[1]] + ")";
+      if (tmC[keys[0]] > 7 || tmC[keys[1]] > 7 || tmC[keys[0]] < 4 || tmC[keys[1]] < 4) return "Split MUST be 6:5 or 7:4";
       if (posC.GK !== 1 || posC.DEF < 3 || posC.DEF > 5 || posC.MID < 3 || posC.MID > 5 || posC.FWD < 1 || posC.FWD > 3) return "Invalid positions";
       return "";
     }
@@ -337,4 +348,5 @@
       var err = document.getElementById("err"), btn = document.getElementById("abtn");
       err.style.display = "none";
 
-      if (!key) { document.getElementById("keyBox").open = true; err.textContent = "Upar API Key box mein apni Gemini Key daalein."; err.style.display = "b
+      if (!key) { document.getElementById("keyBox").open = true; err.textContent = "Upar API Key box mein apni Gemini Key daalein."; err.style.display = "block"; return; }
+      if (!imgs.i1) { err.textContent = "Lineups 
