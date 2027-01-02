@@ -121,7 +121,6 @@
     .main-btn:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
     .error { color: #f87171; margin-top: 10px; font-size: 0.88rem; display: none; text-align: center; }
 
-    /* Result Section */
     .result-wrap { margin-top: 16px; display: none; }
     .match-banner {
       text-align: center;
@@ -146,7 +145,6 @@
     .pred-box small { display: block; font-size: 0.68rem; color: #94a3b8; margin-bottom: 3px; }
     .pred-box strong { font-size: 0.82rem; color: #4ade80; }
 
-    /* 2D Football Pitch */
     .pitch {
       position: relative;
       border-radius: 14px;
@@ -276,7 +274,6 @@
     }
     .action-btn.wa { background: #15803d; border-color: #22c55e; }
 
-    /* History */
     .history-item {
       background: #090e1a;
       border: 1px solid #1e293b;
@@ -348,7 +345,6 @@
         <button class="nav-tab" id="navHistory" onclick="switchTab('history')">📜 Saved (<span id="histCount">0</span>)</button>
       </div>
 
-      <!-- Analyze Tab -->
       <div id="tabAnalyze">
         <div class="ss-card">
           <div class="ss-title"><span>1. Lineups Screenshot</span><span class="tag req">ज़रूरी</span></div>
@@ -373,7 +369,6 @@
         <button class="main-btn" id="analyzeBtn" onclick="analyzeMatch()">Auto-Detect & Build 2D Team</button>
         <div class="error" id="errorBox"></div>
 
-        <!-- Result Area -->
         <div class="result-wrap" id="resultWrap">
           <div class="match-banner" id="matchBanner">Match Analysis</div>
           <div class="pred-grid">
@@ -394,7 +389,6 @@
         </div>
       </div>
 
-      <!-- History Tab -->
       <div id="tabHistory" class="hidden">
         <div id="historyList"></div>
         <button class="action-btn" style="width:100%; margin-top:8px;" onclick="clearHistory()">🗑️ Clear All Saved</button>
@@ -404,7 +398,6 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
   <div class="modal-bg" id="settingsModal">
     <div class="modal-card">
       <h3>⚙️ App Settings</h3>
@@ -432,6 +425,7 @@
   </div>
 
   <script>
+    const PAGES_STATUS_URL = "https://kolr33291-ops.github.io/FantasyAI/status.json";
     const API_STATUS_URL = "https://api.github.com/repos/kolr33291-ops/FantasyAI/contents/status.json";
     const RAW_STATUS_URL = "https://raw.githubusercontent.com/kolr33291-ops/FantasyAI/main/status.json";
     const uploadedImages = { img1: null, img2: null, img3: null };
@@ -549,11 +543,26 @@
       return new TextDecoder("utf-8").decode(bytes);
     }
 
+    function fetchWithTimeout(url, ms) {
+      return Promise.race([
+        fetch(url),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), ms))
+      ]);
+    }
+
     async function fetchStatusJson() {
       try {
-        const res = await fetch(API_STATUS_URL + "?t=" + Date.now());
-        if (res.ok) {
-          const apiData = await res.json();
+        const res1 = await fetchWithTimeout(PAGES_STATUS_URL + "?t=" + Date.now(), 4000);
+        if (res1.ok) {
+          const txt = await res1.text();
+          return JSON.parse(txt.replace(/[\u201C\u201D]/g, '"'));
+        }
+      } catch (e) {}
+
+      try {
+        const res2 = await fetchWithTimeout(API_STATUS_URL + "?t=" + Date.now(), 4000);
+        if (res2.ok) {
+          const apiData = await res2.json();
           if (apiData.content) {
             const decoded = decodeBase64Utf8(apiData.content);
             return JSON.parse(decoded.replace(/[\u201C\u201D]/g, '"'));
@@ -561,9 +570,9 @@
         }
       } catch (e) {}
 
-      const res2 = await fetch(RAW_STATUS_URL + "?t=" + Date.now());
-      if (!res2.ok) throw new Error("HTTP " + res2.status);
-      const rawText = await res2.text();
+      const res3 = await fetchWithTimeout(RAW_STATUS_URL + "?t=" + Date.now(), 4000);
+      if (!res3.ok) throw new Error("HTTP " + res3.status);
+      const rawText = await res3.text();
       return JSON.parse(rawText.replace(/[\u201C\u201D]/g, '"'));
     }
 
@@ -591,18 +600,4 @@
         }
       } catch (e) {
         lockTitle.textContent = "Connection Error";
-        lockMsg.textContent = "इंटरनेट या status.json चेक करें (" + e.message + ")";
-        return false;
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      updateGearStatus();
-      updateHistoryCount();
-      checkAppStatus();
-    });
-
-    function renderPitch(players) {
-      const pitch = document.getElementById("pitchView");
-      const groups = { FWD: [], MID: [], DEF: [], GK: [] };
-      const te
+        lockMsg.textContent = "इं
