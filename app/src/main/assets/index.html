@@ -3,585 +3,391 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PitchMind AI v3</title>
+  <title>PitchMind AI v4</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      padding: 12px;
-      background: #070b14;
-      color: #f1f5f9;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-    .container {
-      width: 100%;
-      max-width: 540px;
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
-      align-self: flex-start;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #1e293b;
-    }
-    .brand h1 { margin: 0; font-size: 1.2rem; color: #22c55e; }
-    .brand span { font-size: 0.76rem; color: #94a3b8; }
-    .gear-btn {
-      padding: 7px 11px;
-      border-radius: 10px;
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      background: #090e1a;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid #1e293b;
-      margin-bottom: 14px;
-    }
-    .nav-tab {
-      flex: 1;
-      padding: 9px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: #94a3b8;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .nav-tab.active { background: #22c55e; color: #052e16; }
-    .ss-card {
-      background: #090e1a;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 11px;
-      margin-bottom: 10px;
-    }
-    .ss-title {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.83rem;
-      font-weight: 700;
-      color: #38bdf8;
-      margin-bottom: 7px;
-    }
-    .tag {
-      font-size: 0.7rem;
-      padding: 2px 8px;
-      border-radius: 12px;
-      background: #1e293b;
-      color: #94a3b8;
-    }
-    .tag.req { background: #14532d; color: #4ade80; }
-    input[type="file"], input[type="password"], select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 0.88rem;
-    }
-    textarea { resize: vertical; min-height: 55px; margin-top: 2px; }
-    .preview-box { margin-top: 8px; text-align: center; display: none; }
-    .preview-box img {
-      max-width: 100%;
-      max-height: 150px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-    }
-    .main-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: #052e16;
-      font-size: 0.98rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .main-btn:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
-    .error { color: #f87171; margin-top: 10px; font-size: 0.88rem; display: none; text-align: center; }
-
-    .result-wrap { margin-top: 16px; display: none; }
-    .match-banner { text-align: center; font-size: 1rem; font-weight: 800; color: #f8fafc; margin-bottom: 10px; }
-    .pred-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .pred-box {
-      background: #090e1a;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-    .pred-box small { display: block; font-size: 0.68rem; color: #94a3b8; margin-bottom: 3px; }
-    .pred-box strong { font-size: 0.82rem; color: #4ade80; }
-
-    .pitch {
-      position: relative;
-      border-radius: 14px;
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      background: repeating-linear-gradient(to bottom, #15803d 0px, #15803d 36px, #166534 36px, #166534 72px);
-      padding: 14px 6px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-    .pitch::before {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 0;
-      right: 0;
-      border-top: 1.5px solid rgba(255, 255, 255, 0.3);
-      pointer-events: none;
-    }
-    .pitch::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 68px;
-      height: 68px;
-      transform: translate(-50%, -50%);
-      border: 1.5px solid rgba(255, 255, 255, 0.3);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-    .pitch-row {
-      display: flex;
-      justify-content: space-evenly;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 4px;
-      position: relative;
-      z-index: 2;
-    }
-    .p-node { display: flex; flex-direction: column; align-items: center; width: 66px; text-align: center; }
-    .jersey {
-      position: relative;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.7rem;
-      font-weight: 800;
-      border: 2px solid #ffffff;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.45);
-    }
-    .jersey.t1 { background: #0284c7; color: #ffffff; }
-    .jersey.t2 { background: #dc2626; color: #ffffff; }
-    .cvc-badge {
-      position: absolute;
-      top: -6px;
-      right: -7px;
-      font-size: 0.62rem;
-      font-weight: 900;
-      padding: 1px 5px;
-      border-radius: 8px;
-      border: 1px solid #0f172a;
-    }
-    .cvc-badge.c { background: #facc15; color: #000000; }
-    .cvc-badge.vc { background: #38bdf8; color: #000000; }
-    .p-name {
-      margin-top: 3px;
-      background: rgba(15, 23, 42, 0.9);
-      color: #f8fafc;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 5px;
-      border-radius: 5px;
-      max-width: 66px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .p-meta { font-size: 0.62rem; color: #fef08a; font-weight: 700; text-shadow: 0 1px 2px #000; }
-
-    .info-box {
-      background: #090e1a;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.86rem;
-      line-height: 1.5;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-      white-space: pre-wrap;
-    }
-    .info-box h4 { margin: 0 0 6px; color: #38bdf8; font-size: 0.92rem; }
-    .action-row { display: flex; gap: 8px; margin-top: 8px; }
-    .action-btn {
-      flex: 1;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .action-btn.wa { background: #15803d; border-color: #22c55e; }
-    .history-item {
-      background: #090e1a;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      cursor: pointer;
-    }
-    .history-item h4 { margin: 0 0 4px; color: #4ade80; font-size: 0.95rem; }
-    .history-item small { color: #94a3b8; font-size: 0.78rem; }
-    .note { margin-top: 12px; font-size: 0.74rem; color: #64748b; text-align: center; }
-    .lock-screen { text-align: center; padding: 30px 10px; display: none; }
-    .lock-screen h2 { color: #f87171; margin-bottom: 10px; }
-    .lock-screen p { color: #cbd5e1; font-size: 0.95rem; }
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 99;
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .modal-card h3 { margin: 0 0 10px; color: #22c55e; }
-    .modal-card label { display: block; font-size: 0.82rem; color: #cbd5e1; margin: 10px 0 5px; }
-    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
-    .modal-actions button {
-      flex: 1;
-      padding: 10px;
-      border-radius: 8px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .save-btn { background: #22c55e; color: #052e16; }
-    .close-btn { background: #334155; color: #f8fafc; }
-    .hidden { display: none; }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0;padding:28px 12px 14px;background:#070b14;color:#f1f5f9;display:flex;justify-content:center}
+    .box{width:100%;max-width:520px;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:15px}
+    .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:12px}
+    .top h1{margin:0;font-size:1.18rem;color:#22c55e}
+    .top small{color:#94a3b8;font-size:.75rem}
+    .gbtn{padding:7px 11px;border-radius:9px;background:#1e293b;color:#e2e8f0;border:1px solid #334155;font-size:.82rem;font-weight:700}
+    .tabs{display:flex;gap:6px;background:#090e1a;padding:4px;border-radius:10px;margin-bottom:12px}
+    .tab{flex:1;padding:8px;border:0;border-radius:8px;background:transparent;color:#94a3b8;font-weight:700}
+    .tab.on{background:#22c55e;color:#052e16}
+    .card{background:#090e1a;border:1px solid #1e293b;border-radius:11px;padding:10px;margin-bottom:9px}
+    .card b{display:block;font-size:.82rem;color:#38bdf8;margin-bottom:6px}
+    input[type=file],input[type=password],select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:.88rem}
+    textarea{min-height:52px;margin-top:2px}
+    .pv{margin-top:7px;text-align:center;display:none}
+    .pv img{max-width:100%;max-height:140px;border-radius:7px}
+    .btn{width:100%;margin-top:11px;padding:12px;border:0;border-radius:11px;background:#22c55e;color:#052e16;font-size:.96rem;font-weight:800}
+    .btn:disabled{background:#334155;color:#94a3b8}
+    .err{color:#f87171;margin-top:10px;font-size:.86rem;text-align:center;display:none}
+    .res{margin-top:15px;display:none}
+    .mtitle{text-align:center;font-weight:800;font-size:1rem;margin-bottom:9px}
+    .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+    .pbox{background:#090e1a;border:1px solid #1e293b;border-radius:9px;padding:7px 4px;text-align:center}
+    .pbox small{display:block;font-size:.66rem;color:#94a3b8}
+    .pbox strong{font-size:.8rem;color:#4ade80}
+    .pitch{border-radius:13px;border:2px solid rgba(255,255,255,.35);background:repeating-linear-gradient(to bottom,#15803d 0,#15803d 34px,#166534 34px,#166534 68px);padding:12px 4px;display:flex;flex-direction:column;gap:11px;margin-bottom:11px}
+    .prow{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:4px}
+    .pn{display:flex;flex-direction:column;align-items:center;width:64px;text-align:center}
+    .jer{position:relative;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;border:2px solid #fff;color:#fff}
+    .t1{background:#0284c7}.t2{background:#dc2626}
+    .bdg{position:absolute;top:-5px;right:-6px;font-size:.6rem;font-weight:900;padding:1px 4px;border-radius:7px;color:#000}
+    .c{background:#facc15}.vc{background:#38bdf8}
+    .pnm{margin-top:3px;background:rgba(15,23,42,.9);font-size:.66rem;font-weight:700;padding:2px 4px;border-radius:4px;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pmt{font-size:.6rem;color:#fef08a;font-weight:700}
+    .ibox{background:#090e1a;border:1px solid #1e293b;border-radius:10px;padding:11px;font-size:.85rem;line-height:1.45;color:#cbd5e1;margin-bottom:9px;white-space:pre-wrap}
+    .ibox h4{margin:0 0 5px;color:#38bdf8;font-size:.9rem}
+    .arow{display:flex;gap:8px}
+    .abtn{flex:1;padding:10px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#fff;font-weight:700}
+    .wa{background:#15803d;border-color:#22c55e}
+    .hitem{background:#090e1a;border:1px solid #1e293b;border-radius:10px;padding:11px;margin-bottom:8px}
+    .hitem h4{margin:0 0 3px;color:#4ade80;font-size:.92rem}
+    .hitem small{color:#94a3b8;font-size:.76rem}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;justify-content:center;align-items:center;padding:16px;z-index:99}
+    .mcard{width:100%;max-width:400px;background:#0f172a;border:1px solid #334155;border-radius:14px;padding:16px}
+    .mcard h3{margin:0 0 8px;color:#22c55e}
+    .mcard label{display:block;font-size:.8rem;color:#cbd5e1;margin:9px 0 4px}
+    .macts{display:flex;gap:8px;margin-top:14px}
+    .macts button{flex:1;padding:10px;border-radius:8px;border:0;font-weight:700}
+    .hide{display:none}
+    .lock{text-align:center;padding:28px 10px;display:none}
+    .lock h2{color:#f87171}
+    .note{margin-top:11px;font-size:.73rem;color:#64748b;text-align:center}
   </style>
 </head>
 <body>
-  <div class="container">
-    <div id="lockScreen" class="lock-screen">
+  <div class="box">
+    <div id="lockScreen" class="lock">
       <h2>App Band Hai</h2>
       <p id="lockMsg">यह ऐप अभी बंद कर दिया गया है।</p>
-      <button class="main-btn" onclick="checkRemoteLock()">Retry / दोबारा चेक करें</button>
+      <button class="btn" onclick="checkLock()">Retry</button>
     </div>
 
     <div id="mainApp">
-      <div class="topbar">
-        <div class="brand">
-          <h1>PitchMind AI v3</h1>
-          <span>2D Pitch + Sofascore Analyzer</span>
-        </div>
-        <button class="gear-btn" id="gearBtn" onclick="openSettings()">⚙️ Key</button>
+      <div class="top">
+        <div><h1>PitchMind AI v4</h1><small>2D Pitch + Sofascore</small></div>
+        <button class="gbtn" id="gearBtn" onclick="openSet()">⚙️ Key</button>
       </div>
 
-      <div class="nav-tabs">
-        <button class="nav-tab active" id="navAnalyze" onclick="switchTab('analyze')">⚽ Analyze</button>
-        <button class="nav-tab" id="navHistory" onclick="switchTab('history')">📜 Saved (<span id="histCount">0</span>)</button>
+      <div class="tabs">
+        <button class="tab on" id="tA" onclick="goTab('a')">⚽ Analyze</button>
+        <button class="tab" id="tH" onclick="goTab('h')">📜 Saved (<span id="hc">0</span>)</button>
       </div>
 
-      <div id="tabAnalyze">
-        <div class="ss-card">
-          <div class="ss-title"><span>1. Lineups Screenshot</span><span class="tag req">ज़रूरी</span></div>
-          <input type="file" id="img1" accept="image/*" />
-          <div class="preview-box" id="box1"><img id="prev1" alt="Lineups" /></div>
-        </div>
+      <div id="tabA">
+        <div class="card"><b>1. Lineups Screenshot (ज़रूरी)</b><input type="file" id="i1" accept="image/*" /><div class="pv" id="b1"><img id="p1" /></div></div>
+        <div class="card"><b>2. Details Screenshot (Odds / Form)</b><input type="file" id="i2" accept="image/*" /><div class="pv" id="b2"><img id="p2" /></div></div>
+        <div class="card"><b>3. Standings Screenshot (Optional)</b><input type="file" id="i3" accept="image/*" /><div class="pv" id="b3"><img id="p3" /></div></div>
 
-        <div class="ss-card">
-          <div class="ss-title"><span>2. Details Screenshot (Odds, H2H, Form)</span><span class="tag">बेहतर टीम के लिए</span></div>
-          <input type="file" id="img2" accept="image/*" />
-          <div class="preview-box" id="box2"><img id="prev2" alt="Details" /></div>
-        </div>
+        <textarea id="notes" placeholder="Must Pick / Avoid / Injury (Optional)"></textarea>
+        <button class="btn" id="abtn" onclick="runAI()">Auto-Detect & Build 2D Team</button>
+        <div class="err" id="err"></div>
 
-        <div class="ss-card">
-          <div class="ss-title"><span>3. Standings Screenshot (Points Table)</span><span class="tag">Optional</span></div>
-          <input type="file" id="img3" accept="image/*" />
-          <div class="preview-box" id="box3"><img id="prev3" alt="Standings" /></div>
-        </div>
-
-        <textarea id="extraNotes" placeholder="Must Pick / Avoid / Injury (Optional — जैसे: Lock B. Fernandes, Drop Rashford)"></textarea>
-
-        <button class="main-btn" id="analyzeBtn" onclick="analyzeMatch()">Auto-Detect & Build 2D Team</button>
-        <div class="error" id="errorBox"></div>
-
-        <div class="result-wrap" id="resultWrap">
-          <div class="match-banner" id="matchBanner">Match Analysis</div>
-          <div class="pred-grid">
-            <div class="pred-box"><small>Win Favorite</small><strong id="predWinner">—</strong></div>
-            <div class="pred-box"><small>Clean Sheet</small><strong id="predCS">—</strong></div>
-            <div class="pred-box"><small>Expected Score</small><strong id="predScore">—</strong></div>
+        <div class="res" id="resWrap">
+          <div class="mtitle" id="mTitle">Match</div>
+          <div class="pgrid">
+            <div class="pbox"><small>Win Favorite</small><strong id="pWin">-</strong></div>
+            <div class="pbox"><small>Clean Sheet</small><strong id="pCS">-</strong></div>
+            <div class="pbox"><small>Score</small><strong id="pSc">-</strong></div>
           </div>
-
-          <div class="pitch" id="pitchView"></div>
-
-          <div class="info-box" id="cvcBox"></div>
-          <div class="info-box" id="analysisBox"></div>
-
-          <div class="action-row">
-            <button class="action-btn" id="copyBtn" onclick="copyTeamText()">📋 Copy Team</button>
-            <button class="action-btn wa" onclick="shareTeamText()">📲 Share Team</button>
+          <div class="pitch" id="pitch"></div>
+          <div class="ibox" id="cvc"></div>
+          <div class="ibox" id="ana"></div>
+          <div class="arow">
+            <button class="abtn" id="cbtn" onclick="copyTxt()">📋 Copy Team</button>
+            <button class="abtn wa" onclick="shareTxt()">📲 Share</button>
           </div>
         </div>
       </div>
 
-      <div id="tabHistory" class="hidden">
-        <div id="historyList"></div>
-        <button class="action-btn" style="width:100%; margin-top:8px;" onclick="clearHistory()">🗑️ Clear All Saved</button>
+      <div id="tabH" class="hide">
+        <div id="hList"></div>
+        <button class="abtn" style="width:100%" onclick="clrHist()">🗑️ Clear Saved</button>
       </div>
 
-      <p class="note">Note: Sofascore data par aadharit Small League analysis. Savdhani se khelein.</p>
+      <p class="note">Sofascore data par aadharit Small League analysis. Savdhani se khelein.</p>
     </div>
   </div>
 
-  <div class="modal-bg" id="settingsModal">
-    <div class="modal-card">
+  <div class="modal" id="sMod">
+    <div class="mcard">
       <h3>⚙️ App Settings</h3>
-      <label for="apiKey">Gemini API Key (Ek baar save karein)</label>
-      <input type="password" id="apiKey" placeholder="AIza... key paste karein" />
-
-      <label for="modelName">AI Model</label>
-      <select id="modelName">
-        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Best - Free 20/day)</option>
-        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast - Free 500/day)</option>
+      <label>Gemini API Key</label>
+      <input type="password" id="apiKey" placeholder="AIza... paste karein" />
+      <label>AI Model</label>
+      <select id="modSel">
+        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Best - 20/day)</option>
+        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast - 500/day)</option>
       </select>
-
-      <label for="langPref">Report Language / भाषा</label>
-      <select id="langPref">
-        <option value="Hinglish">Hinglish (Easy Mix)</option>
-        <option value="Hindi">Hindi (शुद्ध हिंदी)</option>
+      <label>Language / भाषा</label>
+      <select id="langSel">
+        <option value="Hinglish">Hinglish</option>
+        <option value="Hindi">Hindi</option>
         <option value="English">English</option>
       </select>
-
-      <div class="modal-actions">
-        <button class="close-btn" onclick="closeSettings()">Band Karein</button>
-        <button class="save-btn" onclick="saveSettings()">Save Karein</button>
+      <div class="macts">
+        <button style="background:#334155;color:#fff" onclick="closeSet()">Band</button>
+        <button style="background:#22c55e;color:#052e16" onclick="saveSet()">Save</button>
       </div>
     </div>
   </div>
 
   <script>
-    const PAGES_STATUS_URL = "https://kolr33291-ops.github.io/FantasyAI/status.json";
-    const CDN_STATUS_URL = "https://cdn.jsdelivr.net/gh/kolr33291-ops/FantasyAI@main/status.json";
-    const uploadedImages = { img1: null, img2: null, img3: null };
-    let currentShareText = "";
-    let isRemoteLocked = false;
+    window.onerror = function (m, s, l) {
+      var e = document.getElementById("err");
+      if (e) { e.textContent = "JS Error (line " + l + "): " + m; e.style.display = "block"; }
+    };
 
-    function safeGet(k, def) {
-      try { return localStorage.getItem(k) || def; } catch (e) { return def; }
-    }
-    function safeSet(k, v) {
-      try { localStorage.setItem(k, v); } catch (e) {}
-    }
-    function safeDel(k) {
-      try { localStorage.removeItem(k); } catch (e) {}
-    }
+    var URL1 = "https://kolr33291-ops.github.io/FantasyAI/status.json";
+    var URL2 = "https://cdn.jsdelivr.net/gh/kolr33291-ops/FantasyAI@main/status.json";
+    var imgs = { i1: null, i2: null, i3: null };
+    var shareStr = "";
+    var locked = false;
 
-    function setupImageInput(inputId, previewId, boxId, key) {
-      document.getElementById(inputId).addEventListener("change", function (e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const mimeType = file.type || "image/jpeg";
-        const reader = new FileReader();
-        reader.onload = function (event) {
-          const dataUrl = event.target.result;
-          uploadedImages[key] = { mimeType: mimeType, data: dataUrl.split(",")[1] };
-          document.getElementById(previewId).src = dataUrl;
-          document.getElementById(boxId).style.display = "block";
+    function g(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+    function s(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+    function esc(t) { return String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    function bindImg(id, pid, bid, k) {
+      document.getElementById(id).addEventListener("change", function (ev) {
+        var f = ev.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function (e) {
+          var u = e.target.result;
+          imgs[k] = { mime: f.type || "image/jpeg", data: u.split(",")[1] };
+          document.getElementById(pid).src = u;
+          document.getElementById(bid).style.display = "block";
         };
-        reader.readAsDataURL(file);
+        r.readAsDataURL(f);
       });
     }
+    bindImg("i1", "p1", "b1", "i1");
+    bindImg("i2", "p2", "b2", "i2");
+    bindImg("i3", "p3", "b3", "i3");
 
-    setupImageInput("img1", "prev1", "box1", "img1");
-    setupImageInput("img2", "prev2", "box2", "img2");
-    setupImageInput("img3", "prev3", "box3", "img3");
-
-    function esc(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function updGear() {
+      document.getElementById("gearBtn").textContent = g("ff_gemini_api_key", "") ? "⚙️ Saved" : "⚙️ Add Key";
+    }
+    function openSet() {
+      document.getElementById("apiKey").value = g("ff_gemini_api_key", "");
+      document.getElementById("modSel").value = g("ff_gemini_model", "gemini-3.8-flash");
+      document.getElementById("langSel").value = g("ff_lang_pref", "Hinglish");
+      document.getElementById("sMod").style.display = "flex";
+    }
+    function closeSet() { document.getElementById("sMod").style.display = "none"; }
+    function saveSet() {
+      var k = document.getElementById("apiKey").value.trim();
+      if (k) s("ff_gemini_api_key", k); else del("ff_gemini_api_key");
+      s("ff_gemini_model", document.getElementById("modSel").value);
+      s("ff_lang_pref", document.getElementById("langSel").value);
+      updGear();
+      closeSet();
     }
 
-    function updateGearStatus() {
-      const hasKey = !!safeGet("ff_gemini_api_key", "");
-      document.getElementById("gearBtn").textContent = hasKey ? "⚙️ Saved" : "⚙️ Add Key";
+    function goTab(t) {
+      var a = t === "a";
+      document.getElementById("tA").className = "tab" + (a ? " on" : "");
+      document.getElementById("tH").className = "tab" + (!a ? " on" : "");
+      document.getElementById("tabA").className = a ? "" : "hide";
+      document.getElementById("tabH").className = a ? "hide" : "";
+      if (!a) showHist();
     }
-
-    function openSettings() {
-      document.getElementById("apiKey").value = safeGet("ff_gemini_api_key", "");
-      document.getElementById("modelName").value = safeGet("ff_gemini_model", "gemini-3.8-flash");
-      document.getElementById("langPref").value = safeGet("ff_lang_pref", "Hinglish");
-      document.getElementById("settingsModal").style.display = "flex";
+    function getHist() { try { return JSON.parse(g("ff_saved_history", "[]")); } catch (e) { return []; } }
+    function updHC() { document.getElementById("hc").textContent = getHist().length; }
+    function addHist(d) {
+      var l = getHist();
+      l.unshift({ t: new Date().toLocaleString(), d: d });
+      if (l.length > 8) l.pop();
+      s("ff_saved_history", JSON.stringify(l));
+      updHC();
     }
-
-    function closeSettings() {
-      document.getElementById("settingsModal").style.display = "none";
-    }
-
-    function saveSettings() {
-      const key = document.getElementById("apiKey").value.trim();
-      if (key) safeSet("ff_gemini_api_key", key);
-      else safeDel("ff_gemini_api_key");
-      safeSet("ff_gemini_model", document.getElementById("modelName").value);
-      safeSet("ff_lang_pref", document.getElementById("langPref").value);
-      updateGearStatus();
-      closeSettings();
-    }
-
-    function switchTab(tab) {
-      const isAnalyze = tab === "analyze";
-      document.getElementById("navAnalyze").classList.toggle("active", isAnalyze);
-      document.getElementById("navHistory").classList.toggle("active", !isAnalyze);
-      document.getElementById("tabAnalyze").classList.toggle("hidden", !isAnalyze);
-      document.getElementById("tabHistory").classList.toggle("hidden", isAnalyze);
-      if (!isAnalyze) renderHistoryList();
-    }
-
-    function getHistory() {
-      try { return JSON.parse(safeGet("ff_saved_history", "[]")); }
-      catch (e) { return []; }
-    }
-
-    function updateHistoryCount() {
-      document.getElementById("histCount").textContent = getHistory().length;
-    }
-
-    function saveToHistory(data) {
-      const list = getHistory();
-      list.unshift({ id: Date.now(), time: new Date().toLocaleString(), data: data });
-      if (list.length > 8) list.pop();
-      safeSet("ff_saved_history", JSON.stringify(list));
-      updateHistoryCount();
-    }
-
-    function renderHistoryList() {
-      const list = getHistory();
-      const box = document.getElementById("historyList");
-      if (!list.length) {
-        box.innerHTML = "<p style='text-align:center;color:#94a3b8;'>Abhi koi saved team nahi hai.</p>";
-        return;
+    function showHist() {
+      var l = getHist();
+      var box = document.getElementById("hList");
+      if (!l.length) { box.innerHTML = "<p style='text-align:center;color:#94a3b8'>Abhi koi saved team nahi hai.</p>"; return; }
+      var h = "";
+      for (var i = 0; i < l.length; i++) {
+        h += "<div class='hitem' onclick='loadH(" + i + ")'><h4>" + esc(l[i].d.matchTitle) + "</h4><small>" + esc(l[i].d.winner) + " | " + esc(l[i].d.expectedScore) + " • " + esc(l[i].t) + "</small></div>";
       }
-      box.innerHTML = list.map((item, idx) => `
-        <div class="history-item" onclick="loadHistory(${idx})">
-          <h4>${esc(item.data.matchTitle)}</h4>
-          <small>Winner: ${esc(item.data.winner)} | Score: ${esc(item.data.expectedScore)} • ${esc(item.time)}</small>
-        </div>
-      `).join("");
+      box.innerHTML = h;
     }
-
-    function loadHistory(idx) {
-      const list = getHistory();
-      if (!list[idx]) return;
-      switchTab("analyze");
-      renderResult(list[idx].data, false);
-      document.getElementById("resultWrap").scrollIntoView({ behavior: "smooth" });
+    function loadH(i) {
+      var l = getHist();
+      if (!l[i]) return;
+      goTab("a");
+      showRes(l[i].d, false);
     }
+    function clrHist() { del("ff_saved_history"); updHC(); showHist(); }
 
-    function clearHistory() {
-      safeDel("ff_saved_history");
-      updateHistoryCount();
-      renderHistoryList();
-    }
-
-    async function fetchWithTimeout(url, ms) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), ms);
-      try {
-        return await fetch(url, { signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function checkRemoteLock() {
-      const urls = [
-        PAGES_STATUS_URL + "?t=" + Date.now(),
-        CDN_STATUS_URL + "?t=" + Date.now()
-      ];
-      for (let i = 0; i < urls.length; i++) {
+    async function checkLock() {
+      var list = [URL1 + "?t=" + Date.now(), URL2 + "?t=" + Date.now()];
+      for (var i = 0; i < list.length; i++) {
         try {
-          const res = await fetchWithTimeout(urls[i], 3000);
-          if (res.ok) {
-            const txt = await res.text();
-            const data = JSON.parse(txt.replace(/[\u201C\u201D]/g, '"'));
-            if (data.app_on === false) {
-              isRemoteLocked = true;
+          var r = await fetch(list[i]);
+          if (r.ok) {
+            var txt = await r.text();
+            var d = JSON.parse(txt.split("\u201C").join('"').split("\u201D").join('"'));
+            if (d.app_on === false) {
+              locked = true;
               document.getElementById("mainApp").style.display = "none";
               document.getElementById("lockScreen").style.display = "block";
-              document.getElementById("lockMsg").textContent = data.message || "यह ऐप अभी बंद कर दिया गया है।";
+              document.getElementById("lockMsg").textContent = d.message || "App band hai.";
               return false;
-            } else {
-              isRemoteLocked = false;
-              document.getElementById("lockScreen").style.display = "none";
-              document.getElementById("mainApp").style.display = "block";
-              return true;
             }
+            locked = false;
+            document.getElementById("lockScreen").style.display = "none";
+            document.getElementById("mainApp").style.display = "block";
+            return true;
           }
         } catch (e) {}
       }
       return true;
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      updateGearStatus();
-      updateHistoryCount();
-      checkRemoteLock();
-    });
+    function drawPitch(pls) {
+      var grp = { FWD: [], MID: [], DEF: [], GK: [] };
+      var tms = [];
+      for (var i = 0; i < pls.length; i++) {
+        var p = pls[i];
+        var pos = (p.pos || "MID").toUpperCase();
+        if (grp[pos]) grp[pos].push(p); else grp.MID.push(p);
+        if (p.team && tms.indexOf(p.team) === -1) tms.push(p.team);
+      }
+      var ord = ["FWD", "MID", "DEF", "GK"];
+      var html = "";
+      for (var k = 0; k < ord.length; k++) {
+        var arr = grp[ord[k]];
+        if (!arr.length) continue;
+        html += "<div class='prow'>";
+        for (var j = 0; j < arr.length; j++) {
+          var x = arr[j];
+          var tc = x.team === tms[0] ? "t1" : "t2";
+          var rl = (x.role || "").toUpperCase();
+          var b = rl === "C" ? "<span class='bdg c'>C</span>" : (rl === "VC" ? "<span class='bdg vc'>VC</span>" : "");
+          html += "<div class='pn'><div class='jer " + tc + "'>" + esc(x.pos) + b + "</div><div class='pnm'>" + esc(x.name) + "</div><div class='pmt'>" + esc(x.team) + " • " + esc(x.rating) + "</div></div>";
+        }
+        html += "</div>";
+      }
+      document.getElementById("pitch").innerHTML = html;
+    }
 
-    function renderPitch(players) {
-      const pitch = document.getElementById("pitchView");
-      const groups = { FWD: [], MID: [], DEF: [], GK: [] };
-      const teams = [];
+    function showRes(d, save) {
+      document.getElementById("mTitle").textContent = d.matchTitle || "Match";
+      document.getElementById("pWin").textContent = d.winner || "-";
+      document.getElementById("pCS").textContent = d.cleanSheet || "-";
+      document.getElementById("pSc").textContent = d.expectedScore || "-";
+      drawPitch(d.players || []);
+      document.getElementById("cvc").innerHTML = "<h4>👑 Captain & Vice-Captain</h4><b>C:</b> " + esc(d.captainReason) + "\n<b>VC:</b> " + esc(d.viceCaptainReason);
+      document.getElementById("ana").innerHTML = "<h4>📊 Analysis</h4>" + esc(d.analysis);
 
-      players.forEach((p) => {
-        const pos = (p.pos || "MID").toUpperCase();
-        if (groups[pos]) groups[pos].push(p);
-        else groups.MID.push(p);
-        if (p.team && !teams.includes(p.team)) teams.push(p.team);
+      var ls = [];
+      for (var i = 0; i < (d.players || []).length; i++) {
+        var p = d.players[i];
+        ls.push(p.pos + ": " + p.name + " (" + p.team + ")" + (p.role ? " [" + p.role + "]" : ""));
+      }
+      shareStr = d.matchTitle + "\nFavorite: " + d.winner + " | Score: " + d.expectedScore + "\n\n" + ls.join("\n") + "\n\nC: " + d.captainReason + "\nVC: " + d.viceCaptainReason;
+      document.getElementById("resWrap").style.display = "block";
+      if (save) addHist(d);
+    }
+
+    function copyTxt() {
+      if (!shareStr) return;
+      var ta = document.createElement("textarea");
+      ta.value = shareStr;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      var b = document.getElementById("cbtn");
+      b.textContent = "Copied! ✅";
+      setTimeout(function () { b.textContent = "📋 Copy Team"; }, 1800);
+    }
+    function shareTxt() {
+      if (navigator.share) navigator.share({ title: "PitchMind AI", text: shareStr }).catch(copyTxt);
+      else copyTxt();
+    }
+
+    async function callGem(mod, key, body) {
+      var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + mod + ":generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(body)
+      });
+      var j = await r.json();
+      if (!r.ok) {
+        var e = new Error(j.error && j.error.message ? j.error.message : "API failed");
+        e.status = r.status;
+        throw e;
+      }
+      return j;
+    }
+
+    async function runAI() {
+      await checkLock();
+      if (locked) return;
+      var key = g("ff_gemini_api_key", "").trim();
+      var mod = g("ff_gemini_model", "gemini-3.8-flash");
+      var lng = g("ff_lang_pref", "Hinglish");
+      var nts = document.getElementById("notes").value.trim();
+      var err = document.getElementById("err");
+      var btn = document.getElementById("abtn");
+      err.style.display = "none";
+
+      if (!key) { openSet(); err.textContent = "Settings mein Gemini API Key save karein."; err.style.display = "block"; return; }
+      if (!imgs.i1) { err.textContent = "Lineups Screenshot (1) upload karein."; err.style.display = "block"; return; }
+
+      btn.disabled = true;
+      btn.textContent = "Building 2D Team...";
+
+      var prm = "You are a Football Small League Analyst. Analyze Sofascore screenshots (Lineups, Details/Odds/Form, Standings). User Notes: " + (nts || "None") + ". Write analysis, captainReason, viceCaptainReason in " + lng + ". Return ONLY valid JSON (no markdown) with schema: {\"matchTitle\":\"Team A vs Team B\",\"winner\":\"Team (Win %)\",\"cleanSheet\":\"High/Med/Low (Team)\",\"expectedScore\":\"2 - 1\",\"captainReason\":\"Player - reason\",\"viceCaptainReason\":\"Player - reason\",\"analysis\":\"4 line summary\",\"players\":[{\"name\":\"Name\",\"team\":\"ABC\",\"pos\":\"GK|DEF|MID|FWD\",\"rating\":\"7.4\",\"role\":\"C|VC|\"}]}. Rules: exactly 11 players from Screenshot 1 (1 GK, 3-5 DEF, 3-5 MID, 1-3 FWD, max 7 from 1 team). Exactly one C and one VC. Stack clean sheet defenders if one team is strong favorite.";
+
+      var parts = [{ text: prm }];
+      ["i1", "i2", "i3"].forEach(function (k) {
+        if (imgs[k]) parts.push({ inline_data: { mime_type: imgs[k].mime, data: imgs[k].data } });
       });
 
-      const order = ["FWD", "MID", "DEF", "GK"];
-      pitch.innerHTML = order.map((pos) => {
-        const rowPlayers = groups[pos];
-        if (!rowPlayers.length) return "";
-        const nodes = rowPlayers.map((p) => {
-          const teamClass = p.team === teams[0] ? "t1" : "t2";
-          const role = (p.role || "").toUpperCase();
-          const badge = role === "C"
-            ? `<span class="cvc-badge c">C</span>`
-            : role === "VC"
-              ? `<span class="cvc-badge vc">VC</span>`
-    
+      var payload = {
+        generationConfig: { temperature: 0.2, seed: 42, responseMimeType: "application/json" },
+        contents: [{ parts: parts }]
+      };
+
+      try {
+        var res;
+        try {
+          res = await callGem(mod, key, payload);
+        } catch (fe) {
+          if (fe.status === 503 || /high demand|overloaded/i.test(fe.message)) {
+            var fb = mod === "gemini-3.8-flash" ? "gemini-3.5-flash-lite" : "gemini-3.8-flash";
+            btn.textContent = "Switching model...";
+            await new Promise(function (ok) { setTimeout(ok, 1500); });
+            res = await callGem(fb, key, payload);
+          } else { throw fe; }
+        }
+        var raw = (res.candidates && res.candidates[0] && res.candidates[0].content && res.candidates[0].content.parts)
+          ? res.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("")
+          : "";
+        var a = raw.indexOf("{");
+        var b = raw.lastIndexOf("}");
+        if (a === -1 || b === -1) throw new Error("Team format error, try again.");
+        showRes(JSON.parse(raw.slice(a, b + 1)), true);
+      } catch (ex) {
+        err.textContent = "Error: " + ex.message;
+        err.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Auto-Detect & Build 2D Team";
+      }
+    }
+
+    updGear();
+    updHC();
+    checkLock();
+  </script>
+</body>
+</html>
