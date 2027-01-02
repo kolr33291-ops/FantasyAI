@@ -3,84 +3,94 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Football Sofascore Pro</title>
+  <title>PitchMind AI</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       padding: 14px;
-      background: #0b1120;
+      background: #070b14;
       color: #f1f5f9;
       display: flex;
       justify-content: center;
+      min-height: 100vh;
     }
     .container {
       width: 100%;
-      max-width: 640px;
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 14px;
+      max-width: 540px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 18px;
       padding: 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+      align-self: flex-start;
     }
-    h1 {
-      margin: 0 0 4px;
-      font-size: 1.3rem;
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
       color: #22c55e;
-      text-align: center;
+      letter-spacing: 0.3px;
     }
-    .sub {
-      margin: 0 0 16px;
-      font-size: 0.83rem;
+    .brand span {
+      font-size: 0.78rem;
       color: #94a3b8;
-      text-align: center;
     }
-    label {
-      display: block;
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      margin: 12px 0 6px;
+    .gear-btn {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      font-size: 0.85rem;
       font-weight: 600;
+      cursor: pointer;
     }
-    input[type="text"], input[type="password"], select, input[type="file"], textarea {
+    .ss-card {
+      background: #090e1a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .ss-title {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: #1e293b;
+      color: #94a3b8;
+    }
+    .tag.req { background: #14532d; color: #4ade80; }
+    input[type="file"], input[type="password"], select, textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid #334155;
       background: #0f172a;
       color: #f8fafc;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     textarea {
       resize: vertical;
-      min-height: 65px;
-    }
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 0.84rem;
-      color: #94a3b8;
-      font-weight: normal;
-    }
-    .ss-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-top: 6px;
-    }
-    .ss-box {
-      background: #0f172a;
-      border: 1px dashed #334155;
-      border-radius: 10px;
-      padding: 10px;
-    }
-    .ss-box small {
-      display: block;
-      color: #38bdf8;
-      font-weight: 600;
-      margin-bottom: 6px;
+      min-height: 60px;
+      margin-top: 4px;
     }
     .preview-box {
       margin-top: 8px;
@@ -89,33 +99,33 @@
     }
     .preview-box img {
       max-width: 100%;
-      max-height: 180px;
+      max-height: 160px;
       border-radius: 8px;
       border: 1px solid #334155;
     }
-    button {
+    .main-btn {
       width: 100%;
-      margin-top: 18px;
-      padding: 13px;
+      margin-top: 14px;
+      padding: 14px;
       border: none;
-      border-radius: 8px;
-      background: #22c55e;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #052e16;
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
-    button:disabled {
-      background: #475569;
-      color: #cbd5e1;
+    .main-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
       cursor: not-allowed;
     }
     .output {
-      margin-top: 20px;
-      padding: 16px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
+      margin-top: 18px;
+      padding: 15px;
+      background: #090e1a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
       line-height: 1.55;
       font-size: 0.92rem;
       display: none;
@@ -124,17 +134,18 @@
     .output h3 {
       color: #38bdf8;
       margin: 14px 0 6px;
-      font-size: 1.05rem;
+      font-size: 1.03rem;
     }
     .error {
       color: #f87171;
       margin-top: 12px;
       font-size: 0.9rem;
       display: none;
+      text-align: center;
     }
     .note {
       margin-top: 14px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: #64748b;
       text-align: center;
     }
@@ -142,15 +153,48 @@
       text-align: center;
       padding: 30px 10px;
     }
-    .lock-screen h2 {
-      color: #f87171;
-      margin-bottom: 10px;
+    .lock-screen h2 { color: #f87171; margin-bottom: 10px; }
+    .lock-screen p { color: #cbd5e1; font-size: 0.95rem; }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 99;
     }
-    .lock-screen p {
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .modal-card h3 { margin: 0 0 12px; color: #22c55e; }
+    .modal-card label {
+      display: block;
+      font-size: 0.82rem;
       color: #cbd5e1;
-      font-size: 0.95rem;
-      line-height: 1.5;
+      margin: 10px 0 6px;
     }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .modal-actions button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-btn { background: #22c55e; color: #052e16; }
+    .close-btn { background: #334155; color: #f8fafc; }
   </style>
 </head>
 <body>
@@ -158,66 +202,75 @@
     <div id="lockScreen" class="lock-screen">
       <h2 id="lockTitle">Checking App Status...</h2>
       <p id="lockMsg">कृपया प्रतीक्षा करें...</p>
-      <button onclick="checkAppStatus()">Retry / दोबारा चेक करें</button>
+      <button class="main-btn" onclick="checkAppStatus()">Retry / दोबारा चेक करें</button>
     </div>
 
     <div id="mainApp" style="display: none;">
-      <h1>AI Football Sofascore Pro</h1>
-      <p class="sub">Sofascore Lineups + Details se Match & Best XI</p>
-
-      <label for="apiKey">Gemini API Key</label>
-      <input type="password" id="apiKey" placeholder="Apni Google AI Studio API key paste karein" />
-
-      <label class="checkbox-row">
-        <input type="checkbox" id="saveKey" checked />
-        API Key is phone mein save rakhein
-      </label>
-
-      <label for="modelName">AI Model</label>
-      <select id="modelName">
-        <option value="gemini-3.8-flash" selected>Gemini 3.8 Flash (Best Analysis - Free: 20/day)</option>
-        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast - Free: 500/day)</option>
-      </select>
-
-      <label for="matchName">Match ka Naam (Optional)</label>
-      <input type="text" id="matchName" placeholder="e.g., Brighton vs Man Utd" />
-
-      <label for="contestMode">Output Type</label>
-      <select id="contestMode">
-        <option value="BOTH: Match Prediction + Team 1 (Safe XI) + Team 2 (Differential XI)" selected>Match Prediction + Dono Teams (Safe & Risky)</option>
-        <option value="Match Prediction + Safe Best XI Only">Match Prediction + Sirf 1 Best Safe XI</option>
-      </select>
-
-      <label>Sofascore Screenshots Upload Karein</label>
-      <div class="ss-grid">
-        <div class="ss-box">
-          <small>1. Lineups ka SS (Zaroori — 22 Players & Ratings)</small>
-          <input type="file" id="img1" accept="image/*" />
-          <div class="preview-box" id="box1"><img id="prev1" alt="Lineups SS" /></div>
+      <div class="topbar">
+        <div class="brand">
+          <h1>PitchMind AI</h1>
+          <span>Sofascore Auto Small League Analyzer</span>
         </div>
-        <div class="ss-box">
-          <small>2. Details ka SS (Odds, H2H, Form — Recommended)</small>
-          <input type="file" id="img2" accept="image/*" />
-          <div class="preview-box" id="box2"><img id="prev2" alt="Details SS" /></div>
-        </div>
-        <div class="ss-box">
-          <small>3. Standings / Extra Stats SS (Optional)</small>
-          <input type="file" id="img3" accept="image/*" />
-          <div class="preview-box" id="box3"><img id="prev3" alt="Standings SS" /></div>
-        </div>
+        <button class="gear-btn" id="gearBtn" onclick="openSettings()">⚙️ Key</button>
       </div>
 
-      <label for="extraNotes">Koi Extra Baat (Optional)</label>
-      <textarea id="extraNotes" placeholder="e.g., Home team star striker injured, rainy weather"></textarea>
+      <div class="ss-card">
+        <div class="ss-title">
+          <span>1. Lineups Screenshot</span>
+          <span class="tag req">ज़रूरी</span>
+        </div>
+        <input type="file" id="img1" accept="image/*" />
+        <div class="preview-box" id="box1"><img id="prev1" alt="Lineups" /></div>
+      </div>
 
-      <button id="analyzeBtn" onclick="analyzeMatch()">Analyze Sofascore & Build Team</button>
+      <div class="ss-card">
+        <div class="ss-title">
+          <span>2. Details Screenshot (Odds, H2H, Form)</span>
+          <span class="tag">बेहतर टीम के लिए</span>
+        </div>
+        <input type="file" id="img2" accept="image/*" />
+        <div class="preview-box" id="box2"><img id="prev2" alt="Details" /></div>
+      </div>
+
+      <div class="ss-card">
+        <div class="ss-title">
+          <span>3. Standings Screenshot (Points Table)</span>
+          <span class="tag">Optional</span>
+        </div>
+        <input type="file" id="img3" accept="image/*" />
+        <div class="preview-box" id="box3"><img id="prev3" alt="Standings" /></div>
+      </div>
+
+      <textarea id="extraNotes" placeholder="कोई खास बात लिखनी हो तो लिखें (Optional — जैसे: Penalty taker, Star player injured)"></textarea>
+
+      <button class="main-btn" id="analyzeBtn" onclick="analyzeMatch()">Auto-Detect & Build Small League XI</button>
 
       <div class="error" id="errorBox"></div>
       <div class="output" id="outputBox"></div>
 
       <p class="note">
-        Note: Yeh Sofascore ratings aur stats par aadharit analysis hai. Football unpredictable hota hai.
+        Note: Yeh Sofascore data par aadharit Small League analysis hai. Savdhani se khelein.
       </p>
+    </div>
+  </div>
+
+  <!-- Hidden Settings Modal for API Key & Model -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal-card">
+      <h3>⚙️ App Settings</h3>
+      <label for="apiKey">Gemini API Key (Ek baar save karein)</label>
+      <input type="password" id="apiKey" placeholder="AIza... key paste karein" />
+
+      <label for="modelName">AI Model</label>
+      <select id="modelName">
+        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Best - Free 20/day)</option>
+        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast - Free 500/day)</option>
+      </select>
+
+      <div class="modal-actions">
+        <button class="close-btn" onclick="closeSettings()">Band Karein</button>
+        <button class="save-btn" onclick="saveSettings()">Save Karein</button>
+      </div>
     </div>
   </div>
 
@@ -245,6 +298,31 @@
     setupImageInput("img1", "prev1", "box1", "img1");
     setupImageInput("img2", "prev2", "box2", "img2");
     setupImageInput("img3", "prev3", "box3", "img3");
+
+    function updateGearStatus() {
+      const hasKey = !!localStorage.getItem("ff_gemini_api_key");
+      document.getElementById("gearBtn").textContent = hasKey ? "⚙️ Saved" : "⚙️ Add Key";
+    }
+
+    function openSettings() {
+      document.getElementById("apiKey").value = localStorage.getItem("ff_gemini_api_key") || "";
+      document.getElementById("modelName").value = localStorage.getItem("ff_gemini_model") || "gemini-3.8-flash";
+      document.getElementById("settingsModal").style.display = "flex";
+    }
+
+    function closeSettings() {
+      document.getElementById("settingsModal").style.display = "none";
+    }
+
+    function saveSettings() {
+      const key = document.getElementById("apiKey").value.trim();
+      const model = document.getElementById("modelName").value;
+      if (key) localStorage.setItem("ff_gemini_api_key", key);
+      else localStorage.removeItem("ff_gemini_api_key");
+      localStorage.setItem("ff_gemini_model", model);
+      updateGearStatus();
+      closeSettings();
+    }
 
     function decodeBase64Utf8(b64) {
       const binStr = atob(b64.replace(/\s/g, ""));
@@ -300,10 +378,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      try {
-        const saved = localStorage.getItem("ff_gemini_api_key");
-        if (saved) document.getElementById("apiKey").value = saved;
-      } catch (e) {}
+      updateGearStatus();
       checkAppStatus();
     });
 
@@ -342,11 +417,8 @@
       const allowed = await checkAppStatus();
       if (!allowed) return;
 
-      const apiKey = document.getElementById("apiKey").value.trim();
-      const saveKey = document.getElementById("saveKey").checked;
-      const selectedModel = document.getElementById("modelName").value;
-      const matchName = document.getElementById("matchName").value.trim();
-      const contestMode = document.getElementById("contestMode").value;
+      const apiKey = (localStorage.getItem("ff_gemini_api_key") || "").trim();
+      const selectedModel = localStorage.getItem("ff_gemini_model") || "gemini-3.8-flash";
       const extraNotes = document.getElementById("extraNotes").value.trim();
 
       const errorBox = document.getElementById("errorBox");
@@ -357,44 +429,39 @@
       outputBox.style.display = "none";
 
       if (!apiKey) {
-        errorBox.textContent = "Please apni Gemini API key enter karein.";
+        openSettings();
+        errorBox.textContent = "Pehli baar upar Settings mein apni Gemini API Key save karein.";
         errorBox.style.display = "block";
         return;
       }
 
-      try {
-        if (saveKey) localStorage.setItem("ff_gemini_api_key", apiKey);
-        else localStorage.removeItem("ff_gemini_api_key");
-      } catch (e) {}
-
       if (!uploadedImages.img1) {
-        errorBox.textContent = "Please Sofascore Lineups ka Screenshot 1 upload karein.";
+        errorBox.textContent = "Kam se kam Lineups Screenshot (1) upload karein.";
         errorBox.style.display = "block";
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = "Reading Sofascore Lineups & Stats...";
+      btn.textContent = "Auto-Detecting Match & Building Team...";
 
-      const prompt = `You are an expert Football Analyst & Fantasy Strategist.
-The user uploaded Sofascore screenshots (1: Lineups with formations & player ratings, 2: Details with Standings, Odds, H2H, Team Form, 3: Optional Standings).
-Match Name (if entered): ${matchName || "Read team names from the screenshots"}
-Output Mode: ${contestMode}
+      const prompt = `You are a Top Football Small League Analyst.
+The user uploaded Sofascore screenshots (Lineups, Details/Odds/H2H/Form, and optionally Standings).
 Extra Notes: ${extraNotes || "None"}
 
-Analyze using ALL data visible in the Sofascore screenshots:
-1. MATCH PREDICTION & ANALYSIS:
-   - Read Standings (rank, goal difference, points), Full-time Odds, Pre-match H2H, and recent 5-match Team Form from Screenshot 2/3.
-   - Predict which team is stronger, likely winner, Clean Sheet probability, and expected scoreline.
-2. LINEUP & RATING INSIGHT:
-   - Read all 22 Starting XI players, formations, and Sofascore performance ratings (e.g., 7.55, 7.44) from Screenshot 1.
-   - Identify highest-rated players, set-piece/corner/penalty threats, attacking wing-backs, and key midfield passers.
-   - If one team is heavily favored for a Clean Sheet (based on Odds/Standings/Form), prioritize stacking 3-4 defenders + GK from that team (or pick the underdog GK if high saves expected).
-3. BEST 11 FANTASY TEAM (1 GK, 3-5 DEF, 3-5 MID, 1-3 FWD, max 7 from 1 team):
-   - Strictly pick ONLY players visible in Screenshot 1, showing their Sofascore rating and short reason.
-   - Provide Safe XI (and Differential XI if requested).
-4. TOP CAPTAIN (C) & VICE-CAPTAIN (VC):
-   - Pick best C & VC with clear logic based on Sofascore ratings, attacking/set-piece role, and match odds.
+DO THIS AUTOMATICALLY FROM THE SCREENSHOTS:
+1. AUTO-DETECT MATCH & STRENGTH:
+   - Identify both teams, league, Standings (rank, goals for/against, points), Odds, Pre-match H2H, and recent 5-match Form directly from the screenshots.
+   - Determine who is the stronger team, Clean Sheet probability, and expected scoreline.
+2. SMALL LEAGUE STRATEGY:
+   - Read all 22 Starting XI players, formations, and Sofascore ratings from Screenshot 1.
+   - For Small League (safe high-floor consistency):
+     * If one team is clearly favored for a Clean Sheet (e.g., strong odds + solid defense), stack 3-4 Defenders + GK (or pick underdog GK if heavy saves expected) from the stronger side.
+     * Prioritize highest Sofascore-rated 90-minute starters, set-piece/corner/penalty takers, attacking wing-backs, and high-pass midfielders.
+3. BEST SMALL LEAGUE XI (ONLY 1 BEST SAFE TEAM):
+   - Strictly pick ONLY 11 players visible in Screenshot 1 (1 GK, 3-5 DEF, 3-5 MID, 1-3 FWD, max 7 from 1 team).
+   - List them cleanly by position with their Sofascore rating and short reason.
+4. SAFE CAPTAIN (C) & VICE-CAPTAIN (VC):
+   - Give the safest C & VC pair with clear reasoning.
 
 Format cleanly in simple Hinglish/English using ### headings.`;
 
@@ -443,7 +510,7 @@ Format cleanly in simple Hinglish/English using ### headings.`;
         errorBox.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Analyze Sofascore & Build Team";
+        btn.textContent = "Auto-Detect & Build Small League XI";
       }
     }
   </script>
