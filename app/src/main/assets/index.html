@@ -426,8 +426,8 @@
 
   <script>
     const PAGES_STATUS_URL = "https://kolr33291-ops.github.io/FantasyAI/status.json";
+    const CDN_STATUS_URL = "https://cdn.jsdelivr.net/gh/kolr33291-ops/FantasyAI@main/status.json";
     const API_STATUS_URL = "https://api.github.com/repos/kolr33291-ops/FantasyAI/contents/status.json";
-    const RAW_STATUS_URL = "https://raw.githubusercontent.com/kolr33291-ops/FantasyAI/main/status.json";
     const uploadedImages = { img1: null, img2: null, img3: null };
     let currentShareText = "";
 
@@ -501,8 +501,7 @@
 
     function saveToHistory(data) {
       const list = getHistory();
-      const entry = { id: Date.now(), time: new Date().toLocaleString(), data: data };
-      list.unshift(entry);
+      list.unshift({ id: Date.now(), time: new Date().toLocaleString(), data: data });
       if (list.length > 8) list.pop();
       localStorage.setItem("ff_saved_history", JSON.stringify(list));
       updateHistoryCount();
@@ -543,37 +542,38 @@
       return new TextDecoder("utf-8").decode(bytes);
     }
 
-    function fetchWithTimeout(url, ms) {
-      return Promise.race([
-        fetch(url),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), ms))
-      ]);
+    async function fetchWithTimeout(url, ms = 4000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        return await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function fetchStatusJson() {
       try {
-        const res1 = await fetchWithTimeout(PAGES_STATUS_URL + "?t=" + Date.now(), 4000);
-        if (res1.ok) {
-          const txt = await res1.text();
+        const res = await fetchWithTimeout(PAGES_STATUS_URL + "?t=" + Date.now(), 4000);
+        if (res.ok) {
+          const txt = await res.text();
           return JSON.parse(txt.replace(/[\u201C\u201D]/g, '"'));
         }
       } catch (e) {}
 
       try {
-        const res2 = await fetchWithTimeout(API_STATUS_URL + "?t=" + Date.now(), 4000);
+        const res2 = await fetchWithTimeout(CDN_STATUS_URL + "?t=" + Date.now(), 4000);
         if (res2.ok) {
-          const apiData = await res2.json();
-          if (apiData.content) {
-            const decoded = decodeBase64Utf8(apiData.content);
-            return JSON.parse(decoded.replace(/[\u201C\u201D]/g, '"'));
-          }
+          const txt2 = await res2.text();
+          return JSON.parse(txt2.replace(/[\u201C\u201D]/g, '"'));
         }
       } catch (e) {}
 
-      const res3 = await fetchWithTimeout(RAW_STATUS_URL + "?t=" + Date.now(), 4000);
+      const res3 = await fetchWithTimeout(API_STATUS_URL + "?t=" + Date.now(), 4000);
       if (!res3.ok) throw new Error("HTTP " + res3.status);
-      const rawText = await res3.text();
-      return JSON.parse(rawText.replace(/[\u201C\u201D]/g, '"'));
+      const apiData = await res3.json();
+      const decoded = decodeBase64Utf8(apiData.content);
+      return JSON.parse(decoded.replace(/[\u201C\u201D]/g, '"'));
     }
 
     async function checkAppStatus() {
@@ -600,4 +600,4 @@
         }
       } catch (e) {
         lockTitle.textContent = "Connection Error";
-        lockMsg.textContent = "इं
+        lockMsg.tex
