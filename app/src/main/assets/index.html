@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PitchMind AI v5</title>
+  <title>PitchMind AI v6</title>
   <style>
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;padding:34px 12px 16px;background:#070b14;color:#f1f5f9;display:flex;justify-content:center}
+    body{margin:0;padding:54px 12px 18px;background:#070b14;color:#f1f5f9;display:flex;justify-content:center}
     .box{width:100%;max-width:520px;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:15px}
-    .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:12px}
-    .top h1{margin:0;font-size:1.18rem;color:#22c55e}
-    .top small{color:#94a3b8;font-size:.75rem}
-    .gbtn{padding:7px 11px;border-radius:9px;background:#1e293b;color:#e2e8f0;border:1px solid #334155;font-size:.82rem;font-weight:700}
+    .top{text-align:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:12px}
+    .top h1{margin:0;font-size:1.2rem;color:#22c55e}
+    .top small{color:#94a3b8;font-size:.76rem}
     .tabs{display:flex;gap:6px;background:#090e1a;padding:4px;border-radius:10px;margin-bottom:12px}
-    .tab{flex:1;padding:8px;border:0;border-radius:8px;background:transparent;color:#94a3b8;font-weight:700}
+    .tab{flex:1;padding:9px 4px;border:0;border-radius:8px;background:transparent;color:#94a3b8;font-size:.82rem;font-weight:700}
     .tab.on{background:#22c55e;color:#052e16}
     .card{background:#090e1a;border:1px solid #1e293b;border-radius:11px;padding:10px;margin-bottom:9px}
     .card b{display:block;font-size:.82rem;color:#38bdf8;margin-bottom:6px}
@@ -51,12 +50,11 @@
     .hitem{background:#090e1a;border:1px solid #1e293b;border-radius:10px;padding:11px;margin-bottom:8px}
     .hitem h4{margin:0 0 3px;color:#4ade80;font-size:.92rem}
     .hitem small{color:#94a3b8;font-size:.76rem}
+    .scard{background:#090e1a;border:1px solid #1e293b;border-radius:12px;padding:14px}
+    .scard label{display:block;font-size:.82rem;color:#cbd5e1;margin:10px 0 5px;font-weight:600}
     .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;justify-content:center;align-items:center;padding:16px;z-index:99}
     .mcard{width:100%;max-width:400px;background:#0f172a;border:1px solid #334155;border-radius:14px;padding:16px}
     .mcard h3{margin:0 0 8px;color:#22c55e}
-    .mcard label{display:block;font-size:.8rem;color:#cbd5e1;margin:9px 0 4px}
-    .macts{display:flex;gap:8px;margin-top:14px}
-    .macts button{flex:1;padding:10px;border-radius:8px;border:0;font-weight:700}
     .hide{display:none}
     .lock{text-align:center;padding:28px 10px;display:none}
     .lock h2{color:#f87171}
@@ -73,13 +71,14 @@
 
     <div id="mainApp">
       <div class="top">
-        <div><h1>PitchMind AI v5</h1><small>Accurate 7:4 + Sofascore</small></div>
-        <button class="gbtn" id="gearBtn" onclick="openSet()">⚙️ Key</button>
+        <h1>PitchMind AI v6</h1>
+        <small>Strict 6:5 / 7:4 + Sofascore</small>
       </div>
 
       <div class="tabs">
         <button class="tab on" id="tA" onclick="goTab('a')">⚽ Analyze</button>
         <button class="tab" id="tH" onclick="goTab('h')">📜 Saved (<span id="hc">0</span>)</button>
+        <button class="tab" id="tS" onclick="goTab('s')">⚙️ Key</button>
       </div>
 
       <div id="tabA">
@@ -90,7 +89,7 @@
 
         <textarea id="notes" placeholder="Must Pick / Avoid / Injury (Optional)"></textarea>
         <div class="bwrap">
-          <button class="btn" id="abtn" onclick="runAI()">Build Accurate 2D Team</button>
+          <button class="btn" id="abtn" onclick="runAI()">Build 6:5 / 7:4 Team</button>
           <button class="rbtn" onclick="clrAll()">🔄 Clear</button>
         </div>
         <div class="err" id="err"></div>
@@ -118,30 +117,26 @@
         <button class="abtn" style="width:100%" onclick="clrHist()">🗑️ Clear Saved</button>
       </div>
 
-      <p class="note">Sofascore data par aadharit Small League analysis. Savdhani se khelein.</p>
-    </div>
-  </div>
-
-  <div class="modal" id="sMod">
-    <div class="mcard">
-      <h3>⚙️ App Settings</h3>
-      <label>Gemini API Key</label>
-      <input type="password" id="apiKey" placeholder="AIza... paste karein" />
-      <label>AI Model</label>
-      <select id="modSel">
-        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Best - 20/day)</option>
-        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast - 500/day)</option>
-      </select>
-      <label>Language / भाषा</label>
-      <select id="langSel">
-        <option value="Hinglish">Hinglish</option>
-        <option value="Hindi">Hindi</option>
-        <option value="English">English</option>
-      </select>
-      <div class="macts">
-        <button style="background:#334155;color:#fff" onclick="closeSet()">Band</button>
-        <button style="background:#22c55e;color:#052e16" onclick="saveSet()">Save</button>
+      <div id="tabS" class="hide">
+        <div class="scard">
+          <label>Gemini API Key</label>
+          <input type="password" id="apiKey" placeholder="AIza... paste karein" />
+          <label>AI Model</label>
+          <select id="modSel">
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash (Best - 20/day)</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast - 500/day)</option>
+          </select>
+          <label>Language / भाषा</label>
+          <select id="langSel">
+            <option value="Hinglish">Hinglish</option>
+            <option value="Hindi">Hindi</option>
+            <option value="English">English</option>
+          </select>
+          <button class="btn" style="width:100%;margin-top:14px" onclick="saveSet()">Save Settings</button>
+        </div>
       </div>
+
+      <p class="note">Sofascore data par aadharit Small League analysis. Savdhani se khelein.</p>
     </div>
   </div>
 
@@ -197,30 +192,29 @@
       document.getElementById("err").style.display = "none";
     }
 
-    function updGear() { document.getElementById("gearBtn").textContent = g("ff_gemini_api_key", "") ? "⚙️ Saved" : "⚙️ Add Key"; }
-    function openSet() {
-      document.getElementById("apiKey").value = g("ff_gemini_api_key", "");
-      document.getElementById("modSel").value = g("ff_gemini_model", "gemini-3.8-flash");
-      document.getElementById("langSel").value = g("ff_lang_pref", "Hinglish");
-      document.getElementById("sMod").style.display = "flex";
-    }
-    function closeSet() { document.getElementById("sMod").style.display = "none"; }
+    function updGear() { document.getElementById("tS").textContent = g("ff_gemini_api_key", "") ? "⚙️ Saved" : "⚙️ Add Key"; }
     function saveSet() {
       var k = document.getElementById("apiKey").value.trim();
       if (k) s("ff_gemini_api_key", k); else del("ff_gemini_api_key");
       s("ff_gemini_model", document.getElementById("modSel").value);
       s("ff_lang_pref", document.getElementById("langSel").value);
       updGear();
-      closeSet();
+      goTab("a");
     }
 
     function goTab(t) {
-      var a = t === "a";
-      document.getElementById("tA").className = "tab" + (a ? " on" : "");
-      document.getElementById("tH").className = "tab" + (!a ? " on" : "");
-      document.getElementById("tabA").className = a ? "" : "hide";
-      document.getElementById("tabH").className = a ? "hide" : "";
-      if (!a) showHist();
+      document.getElementById("tA").className = "tab" + (t === "a" ? " on" : "");
+      document.getElementById("tH").className = "tab" + (t === "h" ? " on" : "");
+      document.getElementById("tS").className = "tab" + (t === "s" ? " on" : "");
+      document.getElementById("tabA").className = t === "a" ? "" : "hide";
+      document.getElementById("tabH").className = t === "h" ? "" : "hide";
+      document.getElementById("tabS").className = t === "s" ? "" : "hide";
+      if (t === "h") showHist();
+      if (t === "s") {
+        document.getElementById("apiKey").value = g("ff_gemini_api_key", "");
+        document.getElementById("modSel").value = g("ff_gemini_model", "gemini-3.8-flash");
+        document.getElementById("langSel").value = g("ff_lang_pref", "Hinglish");
+      }
     }
     function getHist() { try { return JSON.parse(g("ff_saved_history", "[]")); } catch (e) { return []; } }
     function updHC() { document.getElementById("hc").textContent = getHist().length; }
@@ -309,7 +303,7 @@
 
     function showRes(d, save) {
       document.getElementById("mTitle").textContent = d.matchTitle || "Match";
-      document.getElementById("sBadge").textContent = (d.teamSplit || "Max 7:4") + " • Khiladi par tap karein";
+      document.getElementById("sBadge").textContent = (d.teamSplit || "6:5 / 7:4") + " • Khiladi par tap karein";
       document.getElementById("pWin").textContent = d.winner || "-";
       document.getElementById("pSc").textContent = d.expectedScore || "-";
       document.getElementById("pCS").textContent = d.cleanSheet || "-";
@@ -354,7 +348,11 @@
         if (posC[ps] !== undefined) posC[ps]++;
         var tm = (pls[i].team || "T" + i).toUpperCase().trim();
         tmC[tm] = (tmC[tm] || 0) + 1;
-        if (tmC[tm] > 7) return "Max 7 players allowed from 1 team (" + tm + " has " + tmC[tm] + ")";
+      }
+      var keys = Object.keys(tmC);
+      if (keys.length !== 2) return "Use exactly 2 consistent team codes (got " + keys.join(",") + ")";
+      if (tmC[keys[0]] > 7 || tmC[keys[1]] > 7 || tmC[keys[0]] < 4 || tmC[keys[1]] < 4) {
+        return "Team split MUST be 6:5 or 7:4 (got " + keys[0] + "=" + tmC[keys[0]] + ", " + keys[1] + "=" + tmC[keys[1]] + ")";
       }
       if (posC.GK !== 1) return "Must have exactly 1 GK";
       if (posC.DEF < 3 || posC.DEF > 5) return "DEF must be 3 to 5";
@@ -393,4 +391,4 @@
       if (locked) return;
       var key = g("ff_gemini_api_key", "").trim();
       var mod = g("ff_gemini_model", "gemini-3.8-flash");
-      var lng = g("ff_lang_pref", "H
+      var l
