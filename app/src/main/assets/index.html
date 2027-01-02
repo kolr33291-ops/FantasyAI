@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PitchMind AI Pro</title>
+  <title>PitchMind AI v3</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -122,19 +122,8 @@
     .error { color: #f87171; margin-top: 10px; font-size: 0.88rem; display: none; text-align: center; }
 
     .result-wrap { margin-top: 16px; display: none; }
-    .match-banner {
-      text-align: center;
-      font-size: 1rem;
-      font-weight: 800;
-      color: #f8fafc;
-      margin-bottom: 10px;
-    }
-    .pred-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .match-banner { text-align: center; font-size: 1rem; font-weight: 800; color: #f8fafc; margin-bottom: 10px; }
+    .pred-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .pred-box {
       background: #090e1a;
       border: 1px solid #1e293b;
@@ -149,13 +138,7 @@
       position: relative;
       border-radius: 14px;
       border: 2px solid rgba(255, 255, 255, 0.35);
-      background: repeating-linear-gradient(
-        to bottom,
-        #15803d 0px,
-        #15803d 36px,
-        #166534 36px,
-        #166534 72px
-      );
+      background: repeating-linear-gradient(to bottom, #15803d 0px, #15803d 36px, #166534 36px, #166534 72px);
       padding: 14px 6px;
       display: flex;
       flex-direction: column;
@@ -194,13 +177,7 @@
       position: relative;
       z-index: 2;
     }
-    .p-node {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 66px;
-      text-align: center;
-    }
+    .p-node { display: flex; flex-direction: column; align-items: center; width: 66px; text-align: center; }
     .jersey {
       position: relative;
       width: 34px;
@@ -241,12 +218,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .p-meta {
-      font-size: 0.62rem;
-      color: #fef08a;
-      font-weight: 700;
-      text-shadow: 0 1px 2px #000;
-    }
+    .p-meta { font-size: 0.62rem; color: #fef08a; font-weight: 700; text-shadow: 0 1px 2px #000; }
 
     .info-box {
       background: #090e1a;
@@ -273,7 +245,6 @@
       cursor: pointer;
     }
     .action-btn.wa { background: #15803d; border-color: #22c55e; }
-
     .history-item {
       background: #090e1a;
       border: 1px solid #1e293b;
@@ -284,9 +255,8 @@
     }
     .history-item h4 { margin: 0 0 4px; color: #4ade80; font-size: 0.95rem; }
     .history-item small { color: #94a3b8; font-size: 0.78rem; }
-
     .note { margin-top: 12px; font-size: 0.74rem; color: #64748b; text-align: center; }
-    .lock-screen { text-align: center; padding: 30px 10px; }
+    .lock-screen { text-align: center; padding: 30px 10px; display: none; }
     .lock-screen h2 { color: #f87171; margin-bottom: 10px; }
     .lock-screen p { color: #cbd5e1; font-size: 0.95rem; }
     .modal-bg {
@@ -326,15 +296,15 @@
 <body>
   <div class="container">
     <div id="lockScreen" class="lock-screen">
-      <h2 id="lockTitle">Checking App Status...</h2>
-      <p id="lockMsg">कृपया प्रतीक्षा करें...</p>
-      <button class="main-btn" onclick="checkAppStatus()">Retry / दोबारा चेक करें</button>
+      <h2>App Band Hai</h2>
+      <p id="lockMsg">यह ऐप अभी बंद कर दिया गया है।</p>
+      <button class="main-btn" onclick="checkRemoteLock()">Retry / दोबारा चेक करें</button>
     </div>
 
-    <div id="mainApp" style="display: none;">
+    <div id="mainApp">
       <div class="topbar">
         <div class="brand">
-          <h1>PitchMind AI</h1>
+          <h1>PitchMind AI v3</h1>
           <span>2D Pitch + Sofascore Analyzer</span>
         </div>
         <button class="gear-btn" id="gearBtn" onclick="openSettings()">⚙️ Key</button>
@@ -427,9 +397,19 @@
   <script>
     const PAGES_STATUS_URL = "https://kolr33291-ops.github.io/FantasyAI/status.json";
     const CDN_STATUS_URL = "https://cdn.jsdelivr.net/gh/kolr33291-ops/FantasyAI@main/status.json";
-    const API_STATUS_URL = "https://api.github.com/repos/kolr33291-ops/FantasyAI/contents/status.json";
     const uploadedImages = { img1: null, img2: null, img3: null };
     let currentShareText = "";
+    let isRemoteLocked = false;
+
+    function safeGet(k, def) {
+      try { return localStorage.getItem(k) || def; } catch (e) { return def; }
+    }
+    function safeSet(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+    function safeDel(k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    }
 
     function setupImageInput(inputId, previewId, boxId, key) {
       document.getElementById(inputId).addEventListener("change", function (e) {
@@ -456,14 +436,14 @@
     }
 
     function updateGearStatus() {
-      const hasKey = !!localStorage.getItem("ff_gemini_api_key");
+      const hasKey = !!safeGet("ff_gemini_api_key", "");
       document.getElementById("gearBtn").textContent = hasKey ? "⚙️ Saved" : "⚙️ Add Key";
     }
 
     function openSettings() {
-      document.getElementById("apiKey").value = localStorage.getItem("ff_gemini_api_key") || "";
-      document.getElementById("modelName").value = localStorage.getItem("ff_gemini_model") || "gemini-3.8-flash";
-      document.getElementById("langPref").value = localStorage.getItem("ff_lang_pref") || "Hinglish";
+      document.getElementById("apiKey").value = safeGet("ff_gemini_api_key", "");
+      document.getElementById("modelName").value = safeGet("ff_gemini_model", "gemini-3.8-flash");
+      document.getElementById("langPref").value = safeGet("ff_lang_pref", "Hinglish");
       document.getElementById("settingsModal").style.display = "flex";
     }
 
@@ -473,10 +453,10 @@
 
     function saveSettings() {
       const key = document.getElementById("apiKey").value.trim();
-      if (key) localStorage.setItem("ff_gemini_api_key", key);
-      else localStorage.removeItem("ff_gemini_api_key");
-      localStorage.setItem("ff_gemini_model", document.getElementById("modelName").value);
-      localStorage.setItem("ff_lang_pref", document.getElementById("langPref").value);
+      if (key) safeSet("ff_gemini_api_key", key);
+      else safeDel("ff_gemini_api_key");
+      safeSet("ff_gemini_model", document.getElementById("modelName").value);
+      safeSet("ff_lang_pref", document.getElementById("langPref").value);
       updateGearStatus();
       closeSettings();
     }
@@ -491,7 +471,7 @@
     }
 
     function getHistory() {
-      try { return JSON.parse(localStorage.getItem("ff_saved_history") || "[]"); }
+      try { return JSON.parse(safeGet("ff_saved_history", "[]")); }
       catch (e) { return []; }
     }
 
@@ -503,7 +483,7 @@
       const list = getHistory();
       list.unshift({ id: Date.now(), time: new Date().toLocaleString(), data: data });
       if (list.length > 8) list.pop();
-      localStorage.setItem("ff_saved_history", JSON.stringify(list));
+      safeSet("ff_saved_history", JSON.stringify(list));
       updateHistoryCount();
     }
 
@@ -531,18 +511,12 @@
     }
 
     function clearHistory() {
-      localStorage.removeItem("ff_saved_history");
+      safeDel("ff_saved_history");
       updateHistoryCount();
       renderHistoryList();
     }
 
-    function decodeBase64Utf8(b64) {
-      const binStr = atob(b64.replace(/\s/g, ""));
-      const bytes = Uint8Array.from(binStr, (c) => c.charCodeAt(0));
-      return new TextDecoder("utf-8").decode(bytes);
-    }
-
-    async function fetchWithTimeout(url, ms = 4000) {
+    async function fetchWithTimeout(url, ms) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), ms);
       try {
@@ -552,52 +526,62 @@
       }
     }
 
-    async function fetchStatusJson() {
-      try {
-        const res = await fetchWithTimeout(PAGES_STATUS_URL + "?t=" + Date.now(), 4000);
-        if (res.ok) {
-          const txt = await res.text();
-          return JSON.parse(txt.replace(/[\u201C\u201D]/g, '"'));
-        }
-      } catch (e) {}
-
-      try {
-        const res2 = await fetchWithTimeout(CDN_STATUS_URL + "?t=" + Date.now(), 4000);
-        if (res2.ok) {
-          const txt2 = await res2.text();
-          return JSON.parse(txt2.replace(/[\u201C\u201D]/g, '"'));
-        }
-      } catch (e) {}
-
-      const res3 = await fetchWithTimeout(API_STATUS_URL + "?t=" + Date.now(), 4000);
-      if (!res3.ok) throw new Error("HTTP " + res3.status);
-      const apiData = await res3.json();
-      const decoded = decodeBase64Utf8(apiData.content);
-      return JSON.parse(decoded.replace(/[\u201C\u201D]/g, '"'));
+    async function checkRemoteLock() {
+      const urls = [
+        PAGES_STATUS_URL + "?t=" + Date.now(),
+        CDN_STATUS_URL + "?t=" + Date.now()
+      ];
+      for (let i = 0; i < urls.length; i++) {
+        try {
+          const res = await fetchWithTimeout(urls[i], 3000);
+          if (res.ok) {
+            const txt = await res.text();
+            const data = JSON.parse(txt.replace(/[\u201C\u201D]/g, '"'));
+            if (data.app_on === false) {
+              isRemoteLocked = true;
+              document.getElementById("mainApp").style.display = "none";
+              document.getElementById("lockScreen").style.display = "block";
+              document.getElementById("lockMsg").textContent = data.message || "यह ऐप अभी बंद कर दिया गया है।";
+              return false;
+            } else {
+              isRemoteLocked = false;
+              document.getElementById("lockScreen").style.display = "none";
+              document.getElementById("mainApp").style.display = "block";
+              return true;
+            }
+          }
+        } catch (e) {}
+      }
+      return true;
     }
 
-    async function checkAppStatus() {
-      const lockScreen = document.getElementById("lockScreen");
-      const mainApp = document.getElementById("mainApp");
-      const lockTitle = document.getElementById("lockTitle");
-      const lockMsg = document.getElementById("lockMsg");
+    window.addEventListener("DOMContentLoaded", () => {
+      updateGearStatus();
+      updateHistoryCount();
+      checkRemoteLock();
+    });
 
-      lockScreen.style.display = "block";
-      mainApp.style.display = "none";
-      lockTitle.textContent = "Checking App Status...";
-      lockMsg.textContent = "कृपया प्रतीक्षा करें...";
+    function renderPitch(players) {
+      const pitch = document.getElementById("pitchView");
+      const groups = { FWD: [], MID: [], DEF: [], GK: [] };
+      const teams = [];
 
-      try {
-        const data = await fetchStatusJson();
-        if (data.app_on === true) {
-          lockScreen.style.display = "none";
-          mainApp.style.display = "block";
-          return true;
-        } else {
-          lockTitle.textContent = "App Band Hai";
-          lockMsg.textContent = data.message || "यह ऐप अभी बंद कर दिया गया है।";
-          return false;
-        }
-      } catch (e) {
-        lockTitle.textContent = "Connection Error";
-        lockMsg.tex
+      players.forEach((p) => {
+        const pos = (p.pos || "MID").toUpperCase();
+        if (groups[pos]) groups[pos].push(p);
+        else groups.MID.push(p);
+        if (p.team && !teams.includes(p.team)) teams.push(p.team);
+      });
+
+      const order = ["FWD", "MID", "DEF", "GK"];
+      pitch.innerHTML = order.map((pos) => {
+        const rowPlayers = groups[pos];
+        if (!rowPlayers.length) return "";
+        const nodes = rowPlayers.map((p) => {
+          const teamClass = p.team === teams[0] ? "t1" : "t2";
+          const role = (p.role || "").toUpperCase();
+          const badge = role === "C"
+            ? `<span class="cvc-badge c">C</span>`
+            : role === "VC"
+              ? `<span class="cvc-badge vc">VC</span>`
+    
