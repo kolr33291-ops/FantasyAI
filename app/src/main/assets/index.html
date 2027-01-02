@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PitchMind AI v7</title>
+  <title>PitchMind AI v8</title>
   <style>
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;padding:52px 12px 18px;background:#070b14;color:#f1f5f9;display:flex;justify-content:center}
@@ -28,7 +28,7 @@
     .btn{flex:3;padding:12px;border:0;border-radius:10px;background:#22c55e;color:#052e16;font-size:.94rem;font-weight:800}
     .btn:disabled{background:#334155;color:#94a3b8}
     .rbtn{flex:1;padding:12px;border:1px solid #334155;border-radius:10px;background:#1e293b;color:#cbd5e1;font-weight:700}
-    .err{color:#f87171;margin-top:9px;font-size:.85rem;text-align:center;display:none}
+    .err{color:#f87171;margin-top:9px;font-size:.85rem;text-align:center;display:none;background:#1f1215;padding:9px;border-radius:8px;border:1px solid #7f1d1d}
     .res{margin-top:14px;display:none}
     .mtitle{text-align:center;font-weight:800;font-size:1rem;margin-bottom:3px}
     .sbadge{text-align:center;font-size:.76rem;color:#facc15;font-weight:700;margin-bottom:8px}
@@ -66,7 +66,7 @@
     <div id="lockScreen" class="lock"><h2>App Band Hai</h2><p id="lockMsg">यह ऐप अभी बंद है।</p><button class="btn" onclick="checkLock()">Retry</button></div>
 
     <div id="mainApp">
-      <div class="top"><h1>PitchMind AI v7</h1><small id="jsOk">Loading...</small></div>
+      <div class="top"><h1>PitchMind AI v8</h1><small id="jsOk">Loading...</small></div>
 
       <details id="keyBox">
         <summary id="keySum">🔑 API Key & Settings (Tap Karein)</summary>
@@ -74,8 +74,8 @@
         <input type="password" id="apiKey" placeholder="AIza... paste karein" oninput="saveSet(false)" />
         <label>AI Model</label>
         <select id="modSel" onchange="saveSet(false)">
-          <option value="gemini-3.8-flash">Gemini 3.8 Flash (Best - 20/day)</option>
-          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast - 500/day)</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (500/day - Fast)</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash (20/day - Deep)</option>
         </select>
         <label>Language / भाषा</label>
         <select id="langSel" onchange="saveSet(false)">
@@ -174,7 +174,7 @@
     function loadSet() {
       var k = g("ff_gemini_api_key", "");
       document.getElementById("apiKey").value = k;
-      document.getElementById("modSel").value = g("ff_gemini_model", "gemini-3.8-flash");
+      document.getElementById("modSel").value = g("ff_gemini_model", "gemini-3.5-flash-lite");
       document.getElementById("langSel").value = g("ff_lang_pref", "Hinglish");
       document.getElementById("keySum").textContent = k ? "🔑 API Key Saved ✅ (Badalne ke liye tap karein)" : "🔑 API Key Daalein (Yahan Tap Karein)";
       if (!k) document.getElementById("keyBox").open = true;
@@ -220,11 +220,16 @@
     }
     function closeP() { document.getElementById("pMod").style.display = "none"; }
 
+    async function fetchFast(url) {
+      var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 3000);
+      try { return await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); }
+    }
+
     async function checkLock() {
       var list = [URL1 + "?t=" + Date.now(), URL2 + "?t=" + Date.now()];
       for (var i = 0; i < list.length; i++) {
         try {
-          var r = await fetch(list[i]);
+          var r = await fetchFast(list[i]);
           if (r.ok) {
             var txt = await r.text();
             var d = JSON.parse(txt.split("\u201C").join('"').split("\u201D").join('"'));
@@ -279,7 +284,9 @@
       document.getElementById("ana").innerHTML = "<h4>📊 Analysis</h4>" + esc(d.analysis);
       var ls = (d.players || []).map(function(p){ return p.pos + ": " + p.name + " (" + p.team + ")" + (p.role ? " [" + p.role + "]" : ""); });
       shareStr = d.matchTitle + " (" + (d.teamSplit || "") + ")\nFavorite: " + d.winner + " | Score: " + d.expectedScore + "\n\n" + ls.join("\n") + "\n\nC: " + d.captainReason + "\nVC: " + d.viceCaptainReason;
-      document.getElementById("resWrap").style.display = "block";
+      var rw = document.getElementById("resWrap");
+      rw.style.display = "block";
+      rw.scrollIntoView({ behavior: "smooth" });
       if (save) addHist(d);
     }
 
@@ -324,14 +331,10 @@
     }
 
     async function runAI() {
-      await checkLock(); if (locked) return;
-      var key = g("ff_gemini_api_key", "").trim(), mod = g("ff_gemini_model", "gemini-3.8-flash"), lng = g("ff_lang_pref", "Hinglish");
+      if (locked) return;
+      var key = g("ff_gemini_api_key", "").trim(), mod = g("ff_gemini_model", "gemini-3.5-flash-lite"), lng = g("ff_lang_pref", "Hinglish");
       var mn = document.getElementById("mName").value.trim(), nts = document.getElementById("notes").value.trim();
       var err = document.getElementById("err"), btn = document.getElementById("abtn");
       err.style.display = "none";
 
-      if (!key) { document.getElementById("keyBox").open = true; err.textContent = "Upar API Key box mein apni Gemini Key daalein."; err.style.display = "block"; return; }
-      if (!imgs.i1) { err.textContent = "Lineups Screenshot (1) upload karein."; err.style.display = "block"; return; }
-
-      btn.disabled = true; btn.textContent = "Analyzing Sofascore...";
-      var prm = "Football Small League Analyst. Read ONLY attached Sofascore screenshots. Match: " + (mn || "From SS") + ". Notes: " + (nts || "No
+      if (!key) { document.getElementById("keyBox").open = true; err.textContent = "Upar API Key box mein apni Gemini Key daalein."; err.style.display = "b
